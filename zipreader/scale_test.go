@@ -14,15 +14,40 @@ import (
 	"github.com/polestorm/gozipgo/internal/testkit"
 )
 
-// bestOf zwraca najkrótszy z kilku pomiarów f.
-func bestOf(n int, f func()) time.Duration {
-	best := time.Duration(1 << 62)
-	for i := 0; i < n; i++ {
+// doublingLimit to największy dopuszczalny stosunek czasu po podwojeniu wejścia. Kod liniowy daje 2, liniowo-
+// logarytmiczny niewiele więcej, kwadratowy 4.
+const doublingLimit = 3.5
+
+// doubling mierzy small i large, które robią to samo na wejściu pojedynczym i podwojonym, i zgłasza błąd, gdy
+// czas rośnie szybciej niż doublingLimit. Pomiar ma nie zależeć od chwilowego obciążenia maszyny (wspólne
+// maszyny CI potrafią zwolnić kilka razy na ułamek sekundy), więc:
+//   - oba wsady są mierzone na przemian, nie blokami: zwolnienie trafia w oba, nie w jeden;
+//   - liczy się najkrótszy czas każdego wsadu, bo szum tylko wydłuża;
+//   - przed każdym pomiarem odśmiecanie, żeby nie wypadło w jego trakcie przez śmieci poprzedniego;
+//   - przekroczenie progu powtarza cały pomiar, do trzech razy. Kod kwadratowy przekracza próg za każdym razem,
+//     szum nie.
+func doubling(t *testing.T, label string, small, large func()) {
+	t.Helper()
+	once := func(f func()) time.Duration {
+		runtime.GC()
 		start := time.Now()
 		f()
-		best = min(best, time.Since(start))
+		return time.Since(start)
 	}
-	return best
+	var ratio float64
+	for attempt := 1; attempt <= 3; attempt++ {
+		a, b := time.Duration(1<<62), time.Duration(1<<62)
+		for i := 0; i < 7; i++ {
+			a = min(a, once(small))
+			b = min(b, once(large))
+		}
+		ratio = float64(b) / float64(a)
+		t.Logf("%s, attempt %d: %v and %v, ratio %.2f", label, attempt, a, b, ratio)
+		if ratio <= doublingLimit {
+			return
+		}
+	}
+	t.Errorf("%s: doubling the input multiplied the time by %.2f in each of three measurements", label, ratio)
 }
 
 // allocated zwraca liczbę bajtów zaalokowanych w czasie f.
@@ -98,12 +123,7 @@ func TestLinearTime(t *testing.T) {
 		{"content, text", read(text(4 << 20)), read(text(8 << 20))},
 		{"New with local headers", layout(20000), layout(40000)},
 	} {
-		small, large := bestOf(5, c.small), bestOf(5, c.large)
-		ratio := float64(large) / float64(small)
-		t.Logf("%s: %v and %v, ratio %.2f", c.label, small, large, ratio)
-		if ratio > 3.5 {
-			t.Errorf("%s: doubling the input multiplied the time by %.2f", c.label, ratio)
-		}
+		doubling(t, c.label, c.small, c.large)
 	}
 }
 

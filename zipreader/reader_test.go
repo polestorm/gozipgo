@@ -13,7 +13,6 @@ import (
 	"runtime"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/polestorm/gozipgo/internal/format"
 	"github.com/polestorm/gozipgo/internal/testkit"
@@ -980,16 +979,12 @@ func TestPathological(t *testing.T) {
 	if testing.Short() {
 		t.Skip("timing test")
 	}
-	measure := func(data []byte) time.Duration {
-		best := time.Duration(1 << 62)
-		for i := 0; i < 7; i++ {
-			start := time.Now()
+	opening := func(data []byte) func() {
+		return func() {
 			if _, err := openDir(data, Options{MaxEntries: -1, MaxNameLength: -1, MaxDirectorySize: -1}); err != nil {
 				t.Fatal(err)
 			}
-			best = min(best, time.Since(start))
 		}
-		return best
 	}
 	build := func(n, nameLen, extras int) []byte {
 		// Nazwy o długim wspólnym początku: najgorszy przypadek dla porównań przy sortowaniu.
@@ -1012,11 +1007,6 @@ func TestPathological(t *testing.T) {
 		{"name length", build(3000, 1000, 0), build(3000, 2000, 0)},
 		{"extra fields", build(3000, 20, 4000), build(3000, 20, 8000)},
 	} {
-		small, large := measure(c.small), measure(c.large)
-		ratio := float64(large) / float64(small)
-		t.Logf("%s: %v and %v, ratio %.2f", c.label, small, large, ratio)
-		if ratio > 3.5 {
-			t.Errorf("%s: doubling the input multiplied the time by %.2f", c.label, ratio)
-		}
+		doubling(t, c.label, opening(c.small), opening(c.large))
 	}
 }
