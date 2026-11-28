@@ -16,14 +16,14 @@ standard library and the `zip` package of [klauspost/compress](https://github.co
 | Its own archives read back by five other programs, of 7[^written] | 7 | not measured | not measured |
 | Dependencies outside the standard library | 0 🥇 | 0 🥇 | 0 🥇 |
 | Added to a program[^size] | 203 kB 🥇 | 407 kB | 541 kB |
-| Reading, 32 MiB of markup (Deflate)[^bench] | 720 MB/s 🥇 | 395 MB/s | 562 MB/s |
-| Reading, 32 MiB of numeric rows (Deflate) | 423 MB/s 🥇 | 237 MB/s | 354 MB/s |
-| Reading 100,000 small entries, opening included | 559 ms | 784 ms | 524 ms 🥇 |
+| Reading, 32 MiB of markup (Deflate)[^bench] | 705 MB/s 🥇 | 395 MB/s | 575 MB/s |
+| Reading, 32 MiB of numeric rows (Deflate) | 432 MB/s 🥇 | 240 MB/s | 359 MB/s |
+| Reading 100,000 small entries, opening included | 546 ms | 785 ms | 522 ms 🥇 |
 | Memory allocated for that | 36 MiB 🥇 | 54 MiB | 452 MiB |
-| Opening an archive of 100,000 entries[^open] | 44.2 ms | 11.3 ms 🥇 | 11.3 ms 🥇 |
-| Writing, 32 MiB of markup (Deflate)[^check] | 196 MB/s, 268 MB/s unchecked | 49 MB/s | 337 MB/s 🥇 |
-| Writing, 32 MiB of numeric rows (Deflate) | 97 MB/s, 127 MB/s unchecked | 46 MB/s | 139 MB/s 🥇 |
-| Writing 100,000 small entries | 117 MB/s, 155 MB/s unchecked | 70 MB/s | 260 MB/s 🥇 |
+| Opening an archive of 100,000 entries[^open] | 41.5 ms | 10.9 ms | 10.8 ms 🥇 |
+| Writing, 32 MiB of markup (Deflate)[^check] | 199 MB/s, 270 MB/s unchecked | 50 MB/s | 336 MB/s 🥇 |
+| Writing, 32 MiB of numeric rows (Deflate) | 96 MB/s, 127 MB/s unchecked | 47 MB/s | 133 MB/s 🥇 |
+| Writing 100,000 small entries | 119 MB/s, 160 MB/s unchecked | 70 MB/s | 299 MB/s 🥇 |
 | Archive of 32 MiB of markup[^arch] | 7.19 MB 🥇 | 7.27 MB | 7.58 MB |
 | Archive of 32 MiB of numeric rows | 13.09 MB | 13.03 MB 🥇 | 13.96 MB |
 | Local headers checked against the directory | yes, when the archive is opened | no | no |
@@ -93,7 +93,7 @@ it: [How the comparison was measured](#how-the-comparison-was-measured), in full
 - **Evidence, not claims**: 87 numbered requirements, each with a test; every field of the format has a recorded
   verdict; every number here comes from a tool in the repository and a raw result next to it.
 
-Where it is weaker: klauspost/compress writes faster, 1.4 to 2.2 times (1.1 to 1.7 times against the writer
+Where it is weaker: klauspost/compress writes faster, 1.4 to 2.5 times (up to 1.9 times against the writer
 without its self-check), at the price of larger archives, and reads many small entries and content made of one
 repeated byte up to 1.2 times faster, the first with twelve times the memory. On content that does not compress, such as images, it writes sixteen
 times faster: it recognizes such data and copies them, gozipgo does not yet. Opening an archive takes gozipgo

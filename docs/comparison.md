@@ -143,19 +143,19 @@ disappears when the content is read as well (the row "open and read all"). Detai
 [methodology.md](methodology.md), "Opening is not reading".
 
 <!-- bench:begin -->
-Measured on 2026-11-27 at commit `2aa8721` with go1.26.6 on darwin/arm64, Apple M4, macOS 27.0.1. Median of 7 runs after one warm-up run; a ratio below 1 means
+Measured on 2026-11-28 at commit `3bb5a06` with go1.26.6 on darwin/arm64, Apple M4, macOS 27.0.1. Median of 7 runs after one warm-up run; a ratio below 1 means
 gozipgo is faster. Reading includes opening the archive and, for every reader, checking the CRC-32.
-The largest ratio for reading content is 1.09; criterion K7 allows 1.5.
+The largest ratio for reading content is 1.10; criterion K7 allows 1.5.
 
 | Case | gozipgo | archive/zip | klauspost/compress | time, gozipgo / archive/zip | allocated, gozipgo | allocated, archive/zip | allocated, klauspost/compress |
 |---|---|---|---|---|---|---|---|
-| Deflate, xml, 32 MiB (7266999 bytes compressed) | 720 MB/s | 395 MB/s | 562 MB/s | 0.55 | 130 KiB | 120 KiB | 49 KiB |
-| Deflate, table, 32 MiB (13028297 bytes compressed) | 423 MB/s | 237 MB/s | 354 MB/s | 0.56 | 130 KiB | 118 KiB | 11 KiB |
-| Deflate, random, 32 MiB (33564807 bytes compressed) | 7662 MB/s | 8157 MB/s | 8167 MB/s | 1.06 | 130 KiB | 51 KiB | 11 KiB |
-| Deflate, zeros, 32 MiB (32750 bytes compressed) | 4534 MB/s | 4940 MB/s | 5269 MB/s | 1.09 | 90 KiB | 51 KiB | 48 KiB |
-| Stored, 32 MiB | 9079 MB/s | 9184 MB/s | 9238 MB/s | 1.01 | 80 KiB | 6 KiB | 6 KiB |
-| open an archive of 100000 entries (81 MiB) | 44.2 ms (442 ns per entry) | 11.3 ms (113 ns per entry) | 11.3 ms (113 ns per entry) | 3.91 | 25.5 MiB (267 bytes per entry) | 26.7 MiB (280 bytes per entry) | 26.7 MiB (280 bytes per entry) |
-| open and read all 100000 entries | 559.4 ms (5594 ns per entry) | 784.4 ms (7844 ns per entry) | 524.0 ms (5240 ns per entry) | 0.71 | 36.3 MiB (380 bytes per entry) | 53.5 MiB (561 bytes per entry) | 451.7 MiB (4736 bytes per entry) |
+| Deflate, xml, 32 MiB (7266999 bytes compressed) | 705 MB/s | 395 MB/s | 575 MB/s | 0.56 | 130 KiB | 120 KiB | 49 KiB |
+| Deflate, table, 32 MiB (13028297 bytes compressed) | 432 MB/s | 240 MB/s | 359 MB/s | 0.55 | 130 KiB | 118 KiB | 49 KiB |
+| Deflate, random, 32 MiB (33564807 bytes compressed) | 8398 MB/s | 8961 MB/s | 8926 MB/s | 1.07 | 130 KiB | 51 KiB | 11 KiB |
+| Deflate, zeros, 32 MiB (32750 bytes compressed) | 4842 MB/s | 5334 MB/s | 5496 MB/s | 1.10 | 90 KiB | 51 KiB | 11 KiB |
+| Stored, 32 MiB | 9900 MB/s | 10018 MB/s | 10054 MB/s | 1.01 | 80 KiB | 6 KiB | 6 KiB |
+| open an archive of 100000 entries (81 MiB) | 41.5 ms (415 ns per entry) | 10.9 ms (109 ns per entry) | 10.8 ms (108 ns per entry) | 3.80 | 25.5 MiB (267 bytes per entry) | 26.7 MiB (280 bytes per entry) | 26.7 MiB (280 bytes per entry) |
+| open and read all 100000 entries | 546.1 ms (5461 ns per entry) | 785.1 ms (7851 ns per entry) | 521.9 ms (5219 ns per entry) | 0.70 | 36.3 MiB (381 bytes per entry) | 53.5 MiB (561 bytes per entry) | 451.7 MiB (4736 bytes per entry) |
 <!-- bench:end -->
 
 ## Writing
@@ -175,12 +175,12 @@ The largest size ratio on markup and tabular data is 1.069; ZW-006 allows 1.1.
 
 | Case | gozipgo | gozipgo, no self-check | archive/zip | compress/flate, default level | klauspost/compress | archive, gozipgo | archive, archive/zip | archive, compress/flate default | archive, klauspost/compress | size, gozipgo / compress/flate default |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Deflate, xml, 32 MiB | 196 MB/s | 268 MB/s | 49 MB/s | 22 MB/s | 337 MB/s | 7194779 | 7266999 | 6731617 | 7584649 | 1.069 |
-| Deflate, table, 32 MiB | 97 MB/s | 127 MB/s | 46 MB/s | 33 MB/s | 139 MB/s | 13094212 | 13028297 | 12960172 | 13955637 | 1.010 |
-| Deflate, random, 32 MiB | 424 MB/s | 464 MB/s | 118 MB/s | 121 MB/s | 6855 MB/s | 33564857 | 33564807 | 33564807 | 33557129 | 1.000 |
-| Deflate, zeros, 32 MiB | 1309 MB/s | 1933 MB/s | 824 MB/s | 824 MB/s | 4788 MB/s | 39110 | 32750 | 32750 | 33315 | 1.194 |
-| Stored, 32 MiB | 10719 MB/s | 10710 MB/s | 10714 MB/s | 10682 MB/s | 10712 MB/s | 33554562 | 33554562 | 33554562 | 33554562 | 1.000 |
-| Deflate, 100000 entries of 1 to 4 KiB | 117 MB/s | 155 MB/s | 70 MB/s | 63 MB/s | 260 MB/s | 87518284 | 85916923 | 85845743 | 90028225 | 1.019 |
+| Deflate, xml, 32 MiB | 199 MB/s | 270 MB/s | 50 MB/s | 23 MB/s | 336 MB/s | 7194779 | 7266999 | 6731617 | 7584649 | 1.069 |
+| Deflate, table, 32 MiB | 96 MB/s | 127 MB/s | 47 MB/s | 33 MB/s | 133 MB/s | 13094212 | 13028297 | 12960172 | 13955637 | 1.010 |
+| Deflate, random, 32 MiB | 443 MB/s | 475 MB/s | 115 MB/s | 115 MB/s | 7070 MB/s | 33564857 | 33564807 | 33564807 | 33557129 | 1.000 |
+| Deflate, zeros, 32 MiB | 1186 MB/s | 1917 MB/s | 818 MB/s | 819 MB/s | 4819 MB/s | 39110 | 32750 | 32750 | 33315 | 1.194 |
+| Stored, 32 MiB | 11542 MB/s | 10700 MB/s | 10737 MB/s | 10856 MB/s | 10754 MB/s | 33554562 | 33554562 | 33554562 | 33554562 | 1.000 |
+| Deflate, 100000 entries of 1 to 4 KiB | 119 MB/s | 160 MB/s | 70 MB/s | 58 MB/s | 299 MB/s | 87518284 | 85916923 | 85845743 | 90028225 | 1.019 |
 <!-- bench-write:end -->
 
 ## Size of a program
@@ -196,7 +196,7 @@ first has no ZIP library and only copies its input.
 | Library | program | added by the library |
 |---|---|---|
 | no ZIP library | 1471266 bytes | — |
-| gozipgo | 1674674 bytes | 203 kB |
+| gozipgo | 1674706 bytes | 203 kB |
 | archive/zip | 1878578 bytes | 407 kB |
 | klauspost/compress | 2012946 bytes | 541 kB |
 <!-- bench-size:end -->

@@ -1,368 +1,368 @@
 # gozipgo tools/bench
-# date	2026-11-27
-# commit	2aa8721
+# date	2026-11-28
+# commit	3bb5a06
 # go	go1.26.6
 # machine	darwin/arm64, Apple M4, macOS 27.0.1
 # runs	7
 case	reader	run	nanoseconds	bytes of content or entries	bytes allocated	bytes written
-Deflate, xml, 32 MiB (7266999 bytes compressed)	gozipgo	1	46489166	33554432	133232	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	gozipgo	2	46750959	33554432	133232	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	gozipgo	3	46606875	33554432	133232	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	gozipgo	4	47791833	33554432	133232	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	gozipgo	5	46422791	33554432	133232	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	gozipgo	6	46490416	33554432	133232	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	gozipgo	7	46621792	33554432	133232	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	archive/zip	1	84657125	33554432	123544	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	archive/zip	2	85032583	33554432	123544	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	archive/zip	3	85834667	33554432	123544	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	archive/zip	4	85182292	33554432	123544	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	archive/zip	5	84745667	33554432	123544	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	archive/zip	6	84691583	33554432	123544	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	archive/zip	7	84959750	33554432	123544	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	klauspost/compress	1	60931125	33554432	50496	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	klauspost/compress	2	59687750	33554432	50496	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	klauspost/compress	3	59719584	33554432	50496	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	klauspost/compress	4	59651708	33554432	50496	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	klauspost/compress	5	59718333	33554432	50496	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	klauspost/compress	6	59609000	33554432	50496	
-Deflate, xml, 32 MiB (7266999 bytes compressed)	klauspost/compress	7	59676333	33554432	50496	
-Deflate, table, 32 MiB (13028297 bytes compressed)	gozipgo	1	79462541	33554432	133216	
-Deflate, table, 32 MiB (13028297 bytes compressed)	gozipgo	2	79722917	33554432	133216	
-Deflate, table, 32 MiB (13028297 bytes compressed)	gozipgo	3	79241834	33554432	133216	
-Deflate, table, 32 MiB (13028297 bytes compressed)	gozipgo	4	79296708	33554432	133216	
-Deflate, table, 32 MiB (13028297 bytes compressed)	gozipgo	5	79078583	33554432	133216	
-Deflate, table, 32 MiB (13028297 bytes compressed)	gozipgo	6	79107791	33554432	133216	
-Deflate, table, 32 MiB (13028297 bytes compressed)	gozipgo	7	79276583	33554432	133216	
-Deflate, table, 32 MiB (13028297 bytes compressed)	archive/zip	1	141015000	33554432	121672	
-Deflate, table, 32 MiB (13028297 bytes compressed)	archive/zip	2	141457250	33554432	121672	
-Deflate, table, 32 MiB (13028297 bytes compressed)	archive/zip	3	141450333	33554432	121672	
-Deflate, table, 32 MiB (13028297 bytes compressed)	archive/zip	4	141527209	33554432	121672	
-Deflate, table, 32 MiB (13028297 bytes compressed)	archive/zip	5	140554500	33554432	121672	
-Deflate, table, 32 MiB (13028297 bytes compressed)	archive/zip	6	141332708	33554432	121672	
-Deflate, table, 32 MiB (13028297 bytes compressed)	archive/zip	7	140455000	33554432	121672	
-Deflate, table, 32 MiB (13028297 bytes compressed)	klauspost/compress	1	94626833	33554432	11848	
-Deflate, table, 32 MiB (13028297 bytes compressed)	klauspost/compress	2	94764750	33554432	11848	
-Deflate, table, 32 MiB (13028297 bytes compressed)	klauspost/compress	3	96714417	33554432	11848	
-Deflate, table, 32 MiB (13028297 bytes compressed)	klauspost/compress	4	94779458	33554432	11848	
-Deflate, table, 32 MiB (13028297 bytes compressed)	klauspost/compress	5	94648750	33554432	11848	
-Deflate, table, 32 MiB (13028297 bytes compressed)	klauspost/compress	6	94506583	33554432	11848	
-Deflate, table, 32 MiB (13028297 bytes compressed)	klauspost/compress	7	94744042	33554432	11848	
-Deflate, random, 32 MiB (33564807 bytes compressed)	gozipgo	1	4422333	33554432	133216	
-Deflate, random, 32 MiB (33564807 bytes compressed)	gozipgo	2	4357667	33554432	133216	
-Deflate, random, 32 MiB (33564807 bytes compressed)	gozipgo	3	4389542	33554432	133216	
-Deflate, random, 32 MiB (33564807 bytes compressed)	gozipgo	4	4374458	33554432	133216	
-Deflate, random, 32 MiB (33564807 bytes compressed)	gozipgo	5	4379250	33554432	133216	
-Deflate, random, 32 MiB (33564807 bytes compressed)	gozipgo	6	4359125	33554432	133216	
-Deflate, random, 32 MiB (33564807 bytes compressed)	gozipgo	7	4400334	33554432	133216	
-Deflate, random, 32 MiB (33564807 bytes compressed)	archive/zip	1	4113792	33554432	52312	
-Deflate, random, 32 MiB (33564807 bytes compressed)	archive/zip	2	4100708	33554432	52312	
-Deflate, random, 32 MiB (33564807 bytes compressed)	archive/zip	3	4088333	33554432	52312	
-Deflate, random, 32 MiB (33564807 bytes compressed)	archive/zip	4	4142500	33554432	52312	
-Deflate, random, 32 MiB (33564807 bytes compressed)	archive/zip	5	4146625	33554432	52312	
-Deflate, random, 32 MiB (33564807 bytes compressed)	archive/zip	6	4099709	33554432	52312	
-Deflate, random, 32 MiB (33564807 bytes compressed)	archive/zip	7	4126625	33554432	52312	
-Deflate, random, 32 MiB (33564807 bytes compressed)	klauspost/compress	1	4097167	33554432	11848	
-Deflate, random, 32 MiB (33564807 bytes compressed)	klauspost/compress	2	4108709	33554432	11848	
-Deflate, random, 32 MiB (33564807 bytes compressed)	klauspost/compress	3	4108416	33554432	11848	
-Deflate, random, 32 MiB (33564807 bytes compressed)	klauspost/compress	4	4101542	33554432	11848	
-Deflate, random, 32 MiB (33564807 bytes compressed)	klauspost/compress	5	4143625	33554432	11848	
-Deflate, random, 32 MiB (33564807 bytes compressed)	klauspost/compress	6	4234958	33554432	11848	
-Deflate, random, 32 MiB (33564807 bytes compressed)	klauspost/compress	7	4109500	33554432	11848	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	gozipgo	1	7416333	33554432	92256	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	gozipgo	2	7400666	33554432	92256	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	gozipgo	3	7260875	33554432	92256	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	gozipgo	4	7403209	33554432	92256	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	gozipgo	5	7419458	33554432	92256	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	gozipgo	6	7172875	33554432	92256	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	gozipgo	7	7116000	33554432	92256	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	archive/zip	1	6690667	33554432	52312	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	archive/zip	2	6693542	33554432	52312	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	archive/zip	3	7094333	33554432	52312	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	archive/zip	4	6701792	33554432	52312	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	archive/zip	5	7097167	33554432	52312	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	archive/zip	6	6791792	33554432	52312	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	archive/zip	7	6842208	33554432	52312	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	klauspost/compress	1	6372708	33554432	49928	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	klauspost/compress	2	6368459	33554432	49928	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	klauspost/compress	3	6494250	33554432	49928	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	klauspost/compress	4	6433083	33554432	49928	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	klauspost/compress	5	6291250	33554432	49928	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	klauspost/compress	6	6312208	33554432	49928	
-Deflate, zeros, 32 MiB (32750 bytes compressed)	klauspost/compress	7	6364833	33554432	49928	
-Stored, 32 MiB	gozipgo	1	3703167	33554432	82648	
-Stored, 32 MiB	gozipgo	2	3708833	33554432	82648	
-Stored, 32 MiB	gozipgo	3	3695666	33554432	82648	
-Stored, 32 MiB	gozipgo	4	3688291	33554432	82648	
-Stored, 32 MiB	gozipgo	5	3700375	33554432	82648	
-Stored, 32 MiB	gozipgo	6	3654958	33554432	82648	
-Stored, 32 MiB	gozipgo	7	3682542	33554432	82648	
-Stored, 32 MiB	archive/zip	1	3653583	33554432	6216	
-Stored, 32 MiB	archive/zip	2	3752875	33554432	6216	
-Stored, 32 MiB	archive/zip	3	3662083	33554432	6216	
-Stored, 32 MiB	archive/zip	4	3640208	33554432	6216	
-Stored, 32 MiB	archive/zip	5	3614167	33554432	6216	
-Stored, 32 MiB	archive/zip	6	3710000	33554432	6216	
-Stored, 32 MiB	archive/zip	7	3630208	33554432	6216	
-Stored, 32 MiB	klauspost/compress	1	3667208	33554432	6232	
-Stored, 32 MiB	klauspost/compress	2	3651625	33554432	6232	
-Stored, 32 MiB	klauspost/compress	3	3619583	33554432	6232	
-Stored, 32 MiB	klauspost/compress	4	3627417	33554432	6232	
-Stored, 32 MiB	klauspost/compress	5	3634459	33554432	6232	
-Stored, 32 MiB	klauspost/compress	6	3630542	33554432	6232	
-Stored, 32 MiB	klauspost/compress	7	3632208	33554432	6232	
-open an archive of 100000 entries (81 MiB)	gozipgo	1	44732125	100000	26755240	
-open an archive of 100000 entries (81 MiB)	gozipgo	2	42981417	100000	26755240	
-open an archive of 100000 entries (81 MiB)	gozipgo	3	43374417	100000	26755240	
-open an archive of 100000 entries (81 MiB)	gozipgo	4	44239709	100000	26755240	
-open an archive of 100000 entries (81 MiB)	gozipgo	5	45551458	100000	26755240	
-open an archive of 100000 entries (81 MiB)	gozipgo	6	44746791	100000	26755240	
-open an archive of 100000 entries (81 MiB)	gozipgo	7	42299875	100000	26755240	
-open an archive of 100000 entries (81 MiB)	archive/zip	1	11307917	100000	28008616	
-open an archive of 100000 entries (81 MiB)	archive/zip	2	11289959	100000	28008616	
-open an archive of 100000 entries (81 MiB)	archive/zip	3	11392166	100000	28008616	
-open an archive of 100000 entries (81 MiB)	archive/zip	4	11418708	100000	28008616	
-open an archive of 100000 entries (81 MiB)	archive/zip	5	11395667	100000	28008616	
-open an archive of 100000 entries (81 MiB)	archive/zip	6	11275916	100000	28008616	
-open an archive of 100000 entries (81 MiB)	archive/zip	7	11149167	100000	28008616	
-open an archive of 100000 entries (81 MiB)	klauspost/compress	1	11338959	100000	28008632	
-open an archive of 100000 entries (81 MiB)	klauspost/compress	2	11363833	100000	28008632	
-open an archive of 100000 entries (81 MiB)	klauspost/compress	3	11201000	100000	28008632	
-open an archive of 100000 entries (81 MiB)	klauspost/compress	4	11178792	100000	28008632	
-open an archive of 100000 entries (81 MiB)	klauspost/compress	5	11457791	100000	28008632	
-open an archive of 100000 entries (81 MiB)	klauspost/compress	6	11294042	100000	28008632	
-open an archive of 100000 entries (81 MiB)	klauspost/compress	7	11445542	100000	28008632	
-open and read all 100000 entries	gozipgo	1	559086167	100000	38056656	
-open and read all 100000 entries	gozipgo	2	559857416	100000	38056656	
-open and read all 100000 entries	gozipgo	3	573243458	100000	38056656	
-open and read all 100000 entries	gozipgo	4	565657375	100000	38056656	
-open and read all 100000 entries	gozipgo	5	559351583	100000	38056656	
-open and read all 100000 entries	gozipgo	6	558184583	100000	38056656	
-open and read all 100000 entries	gozipgo	7	559240500	100000	38056656	
-open and read all 100000 entries	archive/zip	1	783040959	100000	56116032	
-open and read all 100000 entries	archive/zip	2	788409500	100000	56116032	
-open and read all 100000 entries	archive/zip	3	786269750	100000	56116032	
-open and read all 100000 entries	archive/zip	4	784410708	100000	56116032	
-open and read all 100000 entries	archive/zip	5	783581000	100000	56116032	
-open and read all 100000 entries	archive/zip	6	786565125	100000	56116032	
-open and read all 100000 entries	archive/zip	7	783219583	100000	56116032	
-open and read all 100000 entries	klauspost/compress	1	532715084	100000	473649896	
-open and read all 100000 entries	klauspost/compress	2	525700708	100000	473649896	
-open and read all 100000 entries	klauspost/compress	3	556141042	100000	473649896	
-open and read all 100000 entries	klauspost/compress	4	523991000	100000	473649896	
-open and read all 100000 entries	klauspost/compress	5	523533500	100000	473649896	
-open and read all 100000 entries	klauspost/compress	6	523076083	100000	473649896	
-open and read all 100000 entries	klauspost/compress	7	523533292	100000	473649896	
-write Deflate, xml, 32 MiB	gozipgo	1	171457500	33554432	2430576	7194779
-write Deflate, xml, 32 MiB	gozipgo	2	169669875	33554432	2430576	7194779
-write Deflate, xml, 32 MiB	gozipgo	3	171395834	33554432	2430576	7194779
-write Deflate, xml, 32 MiB	gozipgo	4	171402500	33554432	2430576	7194779
-write Deflate, xml, 32 MiB	gozipgo	5	171321250	33554432	2430576	7194779
-write Deflate, xml, 32 MiB	gozipgo	6	171105792	33554432	2430576	7194779
-write Deflate, xml, 32 MiB	gozipgo	7	169946375	33554432	2430576	7194779
-write Deflate, xml, 32 MiB	archive/zip	1	684814500	33554432	819864	7266999
-write Deflate, xml, 32 MiB	archive/zip	2	684217458	33554432	819864	7266999
-write Deflate, xml, 32 MiB	archive/zip	3	684650750	33554432	819864	7266999
-write Deflate, xml, 32 MiB	archive/zip	4	712782000	33554432	819864	7266999
-write Deflate, xml, 32 MiB	archive/zip	5	682557459	33554432	819864	7266999
-write Deflate, xml, 32 MiB	archive/zip	6	709480000	33554432	819864	7266999
-write Deflate, xml, 32 MiB	archive/zip	7	685639416	33554432	819864	7266999
-write Deflate, xml, 32 MiB	archive/zip with compress/flate at its default level	1	1634866834	33554432	818640	6731617
-write Deflate, xml, 32 MiB	archive/zip with compress/flate at its default level	2	1519579542	33554432	818640	6731617
-write Deflate, xml, 32 MiB	archive/zip with compress/flate at its default level	3	1509682750	33554432	818640	6731617
-write Deflate, xml, 32 MiB	archive/zip with compress/flate at its default level	4	1503525958	33554432	818640	6731617
-write Deflate, xml, 32 MiB	archive/zip with compress/flate at its default level	5	1518403000	33554432	818640	6731617
-write Deflate, xml, 32 MiB	archive/zip with compress/flate at its default level	6	1504045041	33554432	818640	6731617
-write Deflate, xml, 32 MiB	archive/zip with compress/flate at its default level	7	1508604875	33554432	818640	6731617
-write Deflate, xml, 32 MiB	klauspost/compress	1	99857250	33554432	6088	7584649
-write Deflate, xml, 32 MiB	klauspost/compress	2	99534292	33554432	6088	7584649
-write Deflate, xml, 32 MiB	klauspost/compress	3	99095708	33554432	6088	7584649
-write Deflate, xml, 32 MiB	klauspost/compress	4	98998125	33554432	6088	7584649
-write Deflate, xml, 32 MiB	klauspost/compress	5	99562000	33554432	6088	7584649
-write Deflate, xml, 32 MiB	klauspost/compress	6	99042875	33554432	6088	7584649
-write Deflate, xml, 32 MiB	klauspost/compress	7	100139209	33554432	6088	7584649
-write Deflate, xml, 32 MiB	gozipgo without the self-check	1	124387333	33554432	1807984	7194779
-write Deflate, xml, 32 MiB	gozipgo without the self-check	2	125690542	33554432	1807984	7194779
-write Deflate, xml, 32 MiB	gozipgo without the self-check	3	125214708	33554432	1807984	7194779
-write Deflate, xml, 32 MiB	gozipgo without the self-check	4	123852625	33554432	1807984	7194779
-write Deflate, xml, 32 MiB	gozipgo without the self-check	5	125920917	33554432	1807984	7194779
-write Deflate, xml, 32 MiB	gozipgo without the self-check	6	126043875	33554432	1807984	7194779
-write Deflate, xml, 32 MiB	gozipgo without the self-check	7	125242334	33554432	1807984	7194779
-write Deflate, table, 32 MiB	gozipgo	1	346944333	33554432	2430576	13094212
-write Deflate, table, 32 MiB	gozipgo	2	342273541	33554432	2430576	13094212
-write Deflate, table, 32 MiB	gozipgo	3	347527542	33554432	2430576	13094212
-write Deflate, table, 32 MiB	gozipgo	4	345152625	33554432	2430576	13094212
-write Deflate, table, 32 MiB	gozipgo	5	344135958	33554432	2430576	13094212
-write Deflate, table, 32 MiB	gozipgo	6	341594959	33554432	2430576	13094212
-write Deflate, table, 32 MiB	gozipgo	7	348841625	33554432	2430576	13094212
-write Deflate, table, 32 MiB	archive/zip	1	717125084	33554432	819864	13028297
-write Deflate, table, 32 MiB	archive/zip	2	733293875	33554432	819864	13028297
-write Deflate, table, 32 MiB	archive/zip	3	715224458	33554432	819864	13028297
-write Deflate, table, 32 MiB	archive/zip	4	744001917	33554432	819864	13028297
-write Deflate, table, 32 MiB	archive/zip	5	704212416	33554432	819864	13028297
-write Deflate, table, 32 MiB	archive/zip	6	748567917	33554432	819864	13028297
-write Deflate, table, 32 MiB	archive/zip	7	721834042	33554432	819864	13028297
-write Deflate, table, 32 MiB	archive/zip with compress/flate at its default level	1	1066824375	33554432	818640	12960172
-write Deflate, table, 32 MiB	archive/zip with compress/flate at its default level	2	1008179208	33554432	818640	12960172
-write Deflate, table, 32 MiB	archive/zip with compress/flate at its default level	3	1021956833	33554432	818640	12960172
-write Deflate, table, 32 MiB	archive/zip with compress/flate at its default level	4	1015694084	33554432	818640	12960172
-write Deflate, table, 32 MiB	archive/zip with compress/flate at its default level	5	1015204542	33554432	818640	12960172
-write Deflate, table, 32 MiB	archive/zip with compress/flate at its default level	6	1014013375	33554432	818640	12960172
-write Deflate, table, 32 MiB	archive/zip with compress/flate at its default level	7	1021044542	33554432	818640	12960172
-write Deflate, table, 32 MiB	klauspost/compress	1	245643417	33554432	1096264	13955637
-write Deflate, table, 32 MiB	klauspost/compress	2	241614916	33554432	1096264	13955637
-write Deflate, table, 32 MiB	klauspost/compress	3	237135333	33554432	1096264	13955637
-write Deflate, table, 32 MiB	klauspost/compress	4	242037958	33554432	1096264	13955637
-write Deflate, table, 32 MiB	klauspost/compress	5	235608792	33554432	1096264	13955637
-write Deflate, table, 32 MiB	klauspost/compress	6	235648125	33554432	1096264	13955637
-write Deflate, table, 32 MiB	klauspost/compress	7	241896083	33554432	1096264	13955637
-write Deflate, table, 32 MiB	gozipgo without the self-check	1	262245083	33554432	1807984	13094212
-write Deflate, table, 32 MiB	gozipgo without the self-check	2	262782584	33554432	1807984	13094212
-write Deflate, table, 32 MiB	gozipgo without the self-check	3	263456750	33554432	1807984	13094212
-write Deflate, table, 32 MiB	gozipgo without the self-check	4	268015667	33554432	1807984	13094212
-write Deflate, table, 32 MiB	gozipgo without the self-check	5	269612875	33554432	1807984	13094212
-write Deflate, table, 32 MiB	gozipgo without the self-check	6	268194042	33554432	1807984	13094212
-write Deflate, table, 32 MiB	gozipgo without the self-check	7	264103541	33554432	1807984	13094212
-write Deflate, random, 32 MiB	gozipgo	1	78409667	33554432	2471552	33564857
-write Deflate, random, 32 MiB	gozipgo	2	79105375	33554432	2471552	33564857
-write Deflate, random, 32 MiB	gozipgo	3	79187459	33554432	2471552	33564857
-write Deflate, random, 32 MiB	gozipgo	4	79189458	33554432	2471552	33564857
-write Deflate, random, 32 MiB	gozipgo	5	78594458	33554432	2471552	33564857
-write Deflate, random, 32 MiB	gozipgo	6	79328500	33554432	2471552	33564857
-write Deflate, random, 32 MiB	gozipgo	7	79075833	33554432	2471552	33564857
-write Deflate, random, 32 MiB	archive/zip	1	284162792	33554432	819864	33564807
-write Deflate, random, 32 MiB	archive/zip	2	287035083	33554432	819864	33564807
-write Deflate, random, 32 MiB	archive/zip	3	275946375	33554432	819864	33564807
-write Deflate, random, 32 MiB	archive/zip	4	279506333	33554432	819864	33564807
-write Deflate, random, 32 MiB	archive/zip	5	279961542	33554432	819864	33564807
-write Deflate, random, 32 MiB	archive/zip	6	288448416	33554432	819864	33564807
-write Deflate, random, 32 MiB	archive/zip	7	290097792	33554432	819864	33564807
-write Deflate, random, 32 MiB	archive/zip with compress/flate at its default level	1	286654625	33554432	818640	33564807
-write Deflate, random, 32 MiB	archive/zip with compress/flate at its default level	2	272340958	33554432	818640	33564807
-write Deflate, random, 32 MiB	archive/zip with compress/flate at its default level	3	299863958	33554432	818640	33564807
-write Deflate, random, 32 MiB	archive/zip with compress/flate at its default level	4	282672417	33554432	818640	33564807
-write Deflate, random, 32 MiB	archive/zip with compress/flate at its default level	5	278349792	33554432	818640	33564807
-write Deflate, random, 32 MiB	archive/zip with compress/flate at its default level	6	276666417	33554432	818640	33564807
-write Deflate, random, 32 MiB	archive/zip with compress/flate at its default level	7	273592000	33554432	818640	33564807
-write Deflate, random, 32 MiB	klauspost/compress	1	4894541	33554432	6088	33557129
-write Deflate, random, 32 MiB	klauspost/compress	2	4907625	33554432	6088	33557129
-write Deflate, random, 32 MiB	klauspost/compress	3	4872500	33554432	6088	33557129
-write Deflate, random, 32 MiB	klauspost/compress	4	4900042	33554432	6088	33557129
-write Deflate, random, 32 MiB	klauspost/compress	5	4887625	33554432	6088	33557129
-write Deflate, random, 32 MiB	klauspost/compress	6	4909166	33554432	6088	33557129
-write Deflate, random, 32 MiB	klauspost/compress	7	4830541	33554432	6088	33557129
-write Deflate, random, 32 MiB	gozipgo without the self-check	1	72226500	33554432	1807984	33564857
-write Deflate, random, 32 MiB	gozipgo without the self-check	2	72335083	33554432	1807984	33564857
-write Deflate, random, 32 MiB	gozipgo without the self-check	3	72234875	33554432	1807984	33564857
-write Deflate, random, 32 MiB	gozipgo without the self-check	4	72345000	33554432	1807984	33564857
-write Deflate, random, 32 MiB	gozipgo without the self-check	5	72370667	33554432	1807984	33564857
-write Deflate, random, 32 MiB	gozipgo without the self-check	6	72277792	33554432	1807984	33564857
-write Deflate, random, 32 MiB	gozipgo without the self-check	7	72295584	33554432	1807984	33564857
-write Deflate, zeros, 32 MiB	gozipgo	1	25590750	33554432	1971824	39110
-write Deflate, zeros, 32 MiB	gozipgo	2	25693084	33554432	1971824	39110
-write Deflate, zeros, 32 MiB	gozipgo	3	25627208	33554432	1971824	39110
-write Deflate, zeros, 32 MiB	gozipgo	4	25526417	33554432	1971824	39110
-write Deflate, zeros, 32 MiB	gozipgo	5	25361333	33554432	1971824	39110
-write Deflate, zeros, 32 MiB	gozipgo	6	25784625	33554432	1971824	39110
-write Deflate, zeros, 32 MiB	gozipgo	7	26018708	33554432	1971824	39110
-write Deflate, zeros, 32 MiB	archive/zip	1	40722125	33554432	819864	32750
-write Deflate, zeros, 32 MiB	archive/zip	2	40743208	33554432	819864	32750
-write Deflate, zeros, 32 MiB	archive/zip	3	40723250	33554432	819864	32750
-write Deflate, zeros, 32 MiB	archive/zip	4	40862292	33554432	819864	32750
-write Deflate, zeros, 32 MiB	archive/zip	5	40700167	33554432	819864	32750
-write Deflate, zeros, 32 MiB	archive/zip	6	40661125	33554432	819864	32750
-write Deflate, zeros, 32 MiB	archive/zip	7	41004458	33554432	819864	32750
-write Deflate, zeros, 32 MiB	archive/zip with compress/flate at its default level	1	40696833	33554432	818640	32750
-write Deflate, zeros, 32 MiB	archive/zip with compress/flate at its default level	2	40988000	33554432	818640	32750
-write Deflate, zeros, 32 MiB	archive/zip with compress/flate at its default level	3	40654209	33554432	818640	32750
-write Deflate, zeros, 32 MiB	archive/zip with compress/flate at its default level	4	40619958	33554432	818640	32750
-write Deflate, zeros, 32 MiB	archive/zip with compress/flate at its default level	5	40842666	33554432	818640	32750
-write Deflate, zeros, 32 MiB	archive/zip with compress/flate at its default level	6	40787875	33554432	818640	32750
-write Deflate, zeros, 32 MiB	archive/zip with compress/flate at its default level	7	40650833	33554432	818640	32750
-write Deflate, zeros, 32 MiB	klauspost/compress	1	7032541	33554432	1096264	33315
-write Deflate, zeros, 32 MiB	klauspost/compress	2	7022583	33554432	1096264	33315
-write Deflate, zeros, 32 MiB	klauspost/compress	3	7007333	33554432	1096264	33315
-write Deflate, zeros, 32 MiB	klauspost/compress	4	7001166	33554432	1096264	33315
-write Deflate, zeros, 32 MiB	klauspost/compress	5	7003708	33554432	1096264	33315
-write Deflate, zeros, 32 MiB	klauspost/compress	6	7000042	33554432	1096264	33315
-write Deflate, zeros, 32 MiB	klauspost/compress	7	7017208	33554432	1096264	33315
-write Deflate, zeros, 32 MiB	gozipgo without the self-check	1	17354292	33554432	1807984	39110
-write Deflate, zeros, 32 MiB	gozipgo without the self-check	2	17463083	33554432	1807984	39110
-write Deflate, zeros, 32 MiB	gozipgo without the self-check	3	17269000	33554432	1807984	39110
-write Deflate, zeros, 32 MiB	gozipgo without the self-check	4	17353584	33554432	1807984	39110
-write Deflate, zeros, 32 MiB	gozipgo without the self-check	5	17293459	33554432	1807984	39110
-write Deflate, zeros, 32 MiB	gozipgo without the self-check	6	17436291	33554432	1807984	39110
-write Deflate, zeros, 32 MiB	gozipgo without the self-check	7	17467375	33554432	1807984	39110
-write Stored, 32 MiB	gozipgo	1	3132000	33554432	880	33554562
-write Stored, 32 MiB	gozipgo	2	3152083	33554432	880	33554562
-write Stored, 32 MiB	gozipgo	3	3126584	33554432	880	33554562
-write Stored, 32 MiB	gozipgo	4	3131125	33554432	880	33554562
-write Stored, 32 MiB	gozipgo	5	3128334	33554432	880	33554562
-write Stored, 32 MiB	gozipgo	6	3130458	33554432	880	33554562
-write Stored, 32 MiB	gozipgo	7	3128208	33554432	880	33554562
-write Stored, 32 MiB	archive/zip	1	3131875	33554432	4752	33554562
-write Stored, 32 MiB	archive/zip	2	3129625	33554432	4752	33554562
-write Stored, 32 MiB	archive/zip	3	3131208	33554432	4752	33554562
-write Stored, 32 MiB	archive/zip	4	3131667	33554432	4752	33554562
-write Stored, 32 MiB	archive/zip	5	3134166	33554432	4752	33554562
-write Stored, 32 MiB	archive/zip	6	3134000	33554432	4752	33554562
-write Stored, 32 MiB	archive/zip	7	3188208	33554432	4752	33554562
-write Stored, 32 MiB	archive/zip with compress/flate at its default level	1	3132250	33554432	4960	33554562
-write Stored, 32 MiB	archive/zip with compress/flate at its default level	2	3168000	33554432	4960	33554562
-write Stored, 32 MiB	archive/zip with compress/flate at its default level	3	3141083	33554432	4960	33554562
-write Stored, 32 MiB	archive/zip with compress/flate at its default level	4	3178416	33554432	4960	33554562
-write Stored, 32 MiB	archive/zip with compress/flate at its default level	5	3132417	33554432	4960	33554562
-write Stored, 32 MiB	archive/zip with compress/flate at its default level	6	3135167	33554432	4960	33554562
-write Stored, 32 MiB	archive/zip with compress/flate at its default level	7	3156459	33554432	4960	33554562
-write Stored, 32 MiB	klauspost/compress	1	3136125	33554432	4672	33554562
-write Stored, 32 MiB	klauspost/compress	2	3124459	33554432	4672	33554562
-write Stored, 32 MiB	klauspost/compress	3	3129834	33554432	4672	33554562
-write Stored, 32 MiB	klauspost/compress	4	3132541	33554432	4672	33554562
-write Stored, 32 MiB	klauspost/compress	5	3128125	33554432	4672	33554562
-write Stored, 32 MiB	klauspost/compress	6	3132458	33554432	4672	33554562
-write Stored, 32 MiB	klauspost/compress	7	3162208	33554432	4672	33554562
-write Stored, 32 MiB	gozipgo without the self-check	1	3133042	33554432	880	33554562
-write Stored, 32 MiB	gozipgo without the self-check	2	3143375	33554432	880	33554562
-write Stored, 32 MiB	gozipgo without the self-check	3	3133000	33554432	880	33554562
-write Stored, 32 MiB	gozipgo without the self-check	4	3132792	33554432	880	33554562
-write Stored, 32 MiB	gozipgo without the self-check	5	3129834	33554432	880	33554562
-write Stored, 32 MiB	gozipgo without the self-check	6	3135917	33554432	880	33554562
-write Stored, 32 MiB	gozipgo without the self-check	7	3149792	33554432	880	33554562
-write Deflate, 100000 entries of 1 to 4 KiB	gozipgo	1	2174957833	254783152	48401552	87518284
-write Deflate, 100000 entries of 1 to 4 KiB	gozipgo	2	2177272333	254783152	48401552	87518284
-write Deflate, 100000 entries of 1 to 4 KiB	gozipgo	3	2170028500	254783152	48401552	87518284
-write Deflate, 100000 entries of 1 to 4 KiB	gozipgo	4	2182688875	254783152	48401552	87518284
-write Deflate, 100000 entries of 1 to 4 KiB	gozipgo	5	2187380917	254783152	48401552	87518284
-write Deflate, 100000 entries of 1 to 4 KiB	gozipgo	6	2173054834	254783152	48401552	87518284
-write Deflate, 100000 entries of 1 to 4 KiB	gozipgo	7	2179398916	254783152	48401552	87518284
-write Deflate, 100000 entries of 1 to 4 KiB	archive/zip	1	3617445166	254783152	52516000	85916923
-write Deflate, 100000 entries of 1 to 4 KiB	archive/zip	2	3615225042	254783152	52516000	85916923
-write Deflate, 100000 entries of 1 to 4 KiB	archive/zip	3	3601624333	254783152	52516000	85916923
-write Deflate, 100000 entries of 1 to 4 KiB	archive/zip	4	3604171041	254783152	52516000	85916923
-write Deflate, 100000 entries of 1 to 4 KiB	archive/zip	5	3653220959	254783152	52516000	85916923
-write Deflate, 100000 entries of 1 to 4 KiB	archive/zip	6	3651273042	254783152	52516000	85916923
-write Deflate, 100000 entries of 1 to 4 KiB	archive/zip	7	3644458000	254783152	52516000	85916923
-write Deflate, 100000 entries of 1 to 4 KiB	archive/zip with compress/flate at its default level	1	4043111250	254783152	81419706472	85845743
-write Deflate, 100000 entries of 1 to 4 KiB	archive/zip with compress/flate at its default level	2	4058033125	254783152	81419706472	85845743
-write Deflate, 100000 entries of 1 to 4 KiB	archive/zip with compress/flate at its default level	3	4024708500	254783152	81419706472	85845743
-write Deflate, 100000 entries of 1 to 4 KiB	archive/zip with compress/flate at its default level	4	4046079000	254783152	81419706472	85845743
-write Deflate, 100000 entries of 1 to 4 KiB	archive/zip with compress/flate at its default level	5	4188528666	254783152	81419706472	85845743
-write Deflate, 100000 entries of 1 to 4 KiB	archive/zip with compress/flate at its default level	6	4379773458	254783152	81419706472	85845743
-write Deflate, 100000 entries of 1 to 4 KiB	archive/zip with compress/flate at its default level	7	4579044875	254783152	81419706472	85845743
-write Deflate, 100000 entries of 1 to 4 KiB	klauspost/compress	1	981775125	254783152	52792400	90028225
-write Deflate, 100000 entries of 1 to 4 KiB	klauspost/compress	2	983761125	254783152	52792400	90028225
-write Deflate, 100000 entries of 1 to 4 KiB	klauspost/compress	3	992329834	254783152	52792400	90028225
-write Deflate, 100000 entries of 1 to 4 KiB	klauspost/compress	4	986165334	254783152	52792400	90028225
-write Deflate, 100000 entries of 1 to 4 KiB	klauspost/compress	5	902539917	254783152	52792400	90028225
-write Deflate, 100000 entries of 1 to 4 KiB	klauspost/compress	6	860192500	254783152	52792400	90028225
-write Deflate, 100000 entries of 1 to 4 KiB	klauspost/compress	7	866445542	254783152	52792400	90028225
-write Deflate, 100000 entries of 1 to 4 KiB	gozipgo without the self-check	1	1646989167	254783152	48317392	87518284
-write Deflate, 100000 entries of 1 to 4 KiB	gozipgo without the self-check	2	1642341958	254783152	48317392	87518284
-write Deflate, 100000 entries of 1 to 4 KiB	gozipgo without the self-check	3	1643488583	254783152	48317392	87518284
-write Deflate, 100000 entries of 1 to 4 KiB	gozipgo without the self-check	4	1645829375	254783152	48317392	87518284
-write Deflate, 100000 entries of 1 to 4 KiB	gozipgo without the self-check	5	1646602958	254783152	48317392	87518284
-write Deflate, 100000 entries of 1 to 4 KiB	gozipgo without the self-check	6	1687074125	254783152	48317392	87518284
-write Deflate, 100000 entries of 1 to 4 KiB	gozipgo without the self-check	7	1643904792	254783152	48317392	87518284
+Deflate, xml, 32 MiB (7266999 bytes compressed)	gozipgo	1	46753333	33554432	133216	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	gozipgo	2	46938250	33554432	133216	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	gozipgo	3	47611208	33554432	133216	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	gozipgo	4	47729625	33554432	133216	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	gozipgo	5	47664833	33554432	133216	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	gozipgo	6	47453625	33554432	133216	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	gozipgo	7	47751625	33554432	133216	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	archive/zip	1	86043875	33554432	123544	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	archive/zip	2	86874625	33554432	123544	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	archive/zip	3	86629666	33554432	123544	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	archive/zip	4	84975333	33554432	123544	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	archive/zip	5	84324791	33554432	123544	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	archive/zip	6	83411500	33554432	123544	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	archive/zip	7	84212250	33554432	123544	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	klauspost/compress	1	58515000	33554432	50496	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	klauspost/compress	2	58081166	33554432	50496	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	klauspost/compress	3	58362875	33554432	50496	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	klauspost/compress	4	57978834	33554432	50496	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	klauspost/compress	5	59400583	33554432	50496	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	klauspost/compress	6	57935708	33554432	50496	
+Deflate, xml, 32 MiB (7266999 bytes compressed)	klauspost/compress	7	58863791	33554432	50496	
+Deflate, table, 32 MiB (13028297 bytes compressed)	gozipgo	1	77675167	33554432	133216	
+Deflate, table, 32 MiB (13028297 bytes compressed)	gozipgo	2	77309250	33554432	133216	
+Deflate, table, 32 MiB (13028297 bytes compressed)	gozipgo	3	77238250	33554432	133216	
+Deflate, table, 32 MiB (13028297 bytes compressed)	gozipgo	4	77733334	33554432	133216	
+Deflate, table, 32 MiB (13028297 bytes compressed)	gozipgo	5	77523458	33554432	133216	
+Deflate, table, 32 MiB (13028297 bytes compressed)	gozipgo	6	77882750	33554432	133216	
+Deflate, table, 32 MiB (13028297 bytes compressed)	gozipgo	7	77638083	33554432	133216	
+Deflate, table, 32 MiB (13028297 bytes compressed)	archive/zip	1	139431584	33554432	121672	
+Deflate, table, 32 MiB (13028297 bytes compressed)	archive/zip	2	139914417	33554432	121672	
+Deflate, table, 32 MiB (13028297 bytes compressed)	archive/zip	3	139609625	33554432	121672	
+Deflate, table, 32 MiB (13028297 bytes compressed)	archive/zip	4	140061125	33554432	121672	
+Deflate, table, 32 MiB (13028297 bytes compressed)	archive/zip	5	138834083	33554432	121672	
+Deflate, table, 32 MiB (13028297 bytes compressed)	archive/zip	6	140168250	33554432	121672	
+Deflate, table, 32 MiB (13028297 bytes compressed)	archive/zip	7	139981667	33554432	121672	
+Deflate, table, 32 MiB (13028297 bytes compressed)	klauspost/compress	1	92762958	33554432	50240	
+Deflate, table, 32 MiB (13028297 bytes compressed)	klauspost/compress	2	93817000	33554432	50240	
+Deflate, table, 32 MiB (13028297 bytes compressed)	klauspost/compress	3	93467084	33554432	50240	
+Deflate, table, 32 MiB (13028297 bytes compressed)	klauspost/compress	4	94580042	33554432	50240	
+Deflate, table, 32 MiB (13028297 bytes compressed)	klauspost/compress	5	93842917	33554432	50240	
+Deflate, table, 32 MiB (13028297 bytes compressed)	klauspost/compress	6	93066459	33554432	50240	
+Deflate, table, 32 MiB (13028297 bytes compressed)	klauspost/compress	7	92835125	33554432	50240	
+Deflate, random, 32 MiB (33564807 bytes compressed)	gozipgo	1	3943917	33554432	133216	
+Deflate, random, 32 MiB (33564807 bytes compressed)	gozipgo	2	3972500	33554432	133216	
+Deflate, random, 32 MiB (33564807 bytes compressed)	gozipgo	3	3993375	33554432	133216	
+Deflate, random, 32 MiB (33564807 bytes compressed)	gozipgo	4	4059125	33554432	133216	
+Deflate, random, 32 MiB (33564807 bytes compressed)	gozipgo	5	4123042	33554432	133216	
+Deflate, random, 32 MiB (33564807 bytes compressed)	gozipgo	6	4018667	33554432	133216	
+Deflate, random, 32 MiB (33564807 bytes compressed)	gozipgo	7	3995750	33554432	133216	
+Deflate, random, 32 MiB (33564807 bytes compressed)	archive/zip	1	3746458	33554432	52312	
+Deflate, random, 32 MiB (33564807 bytes compressed)	archive/zip	2	3743875	33554432	52312	
+Deflate, random, 32 MiB (33564807 bytes compressed)	archive/zip	3	3741083	33554432	52312	
+Deflate, random, 32 MiB (33564807 bytes compressed)	archive/zip	4	3744541	33554432	52312	
+Deflate, random, 32 MiB (33564807 bytes compressed)	archive/zip	5	3747750	33554432	52312	
+Deflate, random, 32 MiB (33564807 bytes compressed)	archive/zip	6	3725292	33554432	52312	
+Deflate, random, 32 MiB (33564807 bytes compressed)	archive/zip	7	3776375	33554432	52312	
+Deflate, random, 32 MiB (33564807 bytes compressed)	klauspost/compress	1	3754625	33554432	11848	
+Deflate, random, 32 MiB (33564807 bytes compressed)	klauspost/compress	2	3784084	33554432	11848	
+Deflate, random, 32 MiB (33564807 bytes compressed)	klauspost/compress	3	3759000	33554432	11848	
+Deflate, random, 32 MiB (33564807 bytes compressed)	klauspost/compress	4	3763333	33554432	11848	
+Deflate, random, 32 MiB (33564807 bytes compressed)	klauspost/compress	5	3760208	33554432	11848	
+Deflate, random, 32 MiB (33564807 bytes compressed)	klauspost/compress	6	3746625	33554432	11848	
+Deflate, random, 32 MiB (33564807 bytes compressed)	klauspost/compress	7	3731500	33554432	11848	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	gozipgo	1	6723791	33554432	92256	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	gozipgo	2	7111959	33554432	92256	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	gozipgo	3	6913625	33554432	92256	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	gozipgo	4	6930041	33554432	92256	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	gozipgo	5	6908000	33554432	92256	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	gozipgo	6	6948792	33554432	92256	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	gozipgo	7	7152084	33554432	92256	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	archive/zip	1	6502917	33554432	52312	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	archive/zip	2	6109416	33554432	52312	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	archive/zip	3	6121042	33554432	52312	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	archive/zip	4	6291042	33554432	52312	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	archive/zip	5	6125875	33554432	52312	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	archive/zip	6	6524333	33554432	52312	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	archive/zip	7	6380000	33554432	52312	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	klauspost/compress	1	5997791	33554432	11848	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	klauspost/compress	2	6135375	33554432	11848	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	klauspost/compress	3	6325167	33554432	11848	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	klauspost/compress	4	5988083	33554432	11848	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	klauspost/compress	5	6105250	33554432	11848	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	klauspost/compress	6	5955833	33554432	11848	
+Deflate, zeros, 32 MiB (32750 bytes compressed)	klauspost/compress	7	6222583	33554432	11848	
+Stored, 32 MiB	gozipgo	1	3413000	33554432	82648	
+Stored, 32 MiB	gozipgo	2	3363541	33554432	82648	
+Stored, 32 MiB	gozipgo	3	3427250	33554432	82648	
+Stored, 32 MiB	gozipgo	4	3378792	33554432	82648	
+Stored, 32 MiB	gozipgo	5	3389459	33554432	82648	
+Stored, 32 MiB	gozipgo	6	3399583	33554432	82648	
+Stored, 32 MiB	gozipgo	7	3381917	33554432	82648	
+Stored, 32 MiB	archive/zip	1	3353958	33554432	6216	
+Stored, 32 MiB	archive/zip	2	3337416	33554432	6216	
+Stored, 32 MiB	archive/zip	3	3344958	33554432	6216	
+Stored, 32 MiB	archive/zip	4	3367500	33554432	6216	
+Stored, 32 MiB	archive/zip	5	3349417	33554432	6216	
+Stored, 32 MiB	archive/zip	6	3350667	33554432	6216	
+Stored, 32 MiB	archive/zip	7	3341666	33554432	6216	
+Stored, 32 MiB	klauspost/compress	1	3337500	33554432	6232	
+Stored, 32 MiB	klauspost/compress	2	3347916	33554432	6232	
+Stored, 32 MiB	klauspost/compress	3	3329333	33554432	6232	
+Stored, 32 MiB	klauspost/compress	4	3331708	33554432	6232	
+Stored, 32 MiB	klauspost/compress	5	3328041	33554432	6232	
+Stored, 32 MiB	klauspost/compress	6	3350959	33554432	6232	
+Stored, 32 MiB	klauspost/compress	7	3343708	33554432	6232	
+open an archive of 100000 entries (81 MiB)	gozipgo	1	42785500	100000	26755240	
+open an archive of 100000 entries (81 MiB)	gozipgo	2	42598000	100000	26755240	
+open an archive of 100000 entries (81 MiB)	gozipgo	3	42407000	100000	26755240	
+open an archive of 100000 entries (81 MiB)	gozipgo	4	41352083	100000	26755240	
+open an archive of 100000 entries (81 MiB)	gozipgo	5	41478417	100000	26755240	
+open an archive of 100000 entries (81 MiB)	gozipgo	6	41535333	100000	26755240	
+open an archive of 100000 entries (81 MiB)	gozipgo	7	41085000	100000	26755240	
+open an archive of 100000 entries (81 MiB)	archive/zip	1	10937750	100000	28008616	
+open an archive of 100000 entries (81 MiB)	archive/zip	2	10904833	100000	28008616	
+open an archive of 100000 entries (81 MiB)	archive/zip	3	11414792	100000	28008616	
+open an archive of 100000 entries (81 MiB)	archive/zip	4	11258000	100000	28008616	
+open an archive of 100000 entries (81 MiB)	archive/zip	5	11145250	100000	28008616	
+open an archive of 100000 entries (81 MiB)	archive/zip	6	10825250	100000	28008616	
+open an archive of 100000 entries (81 MiB)	archive/zip	7	10846667	100000	28008616	
+open an archive of 100000 entries (81 MiB)	klauspost/compress	1	10974000	100000	28008632	
+open an archive of 100000 entries (81 MiB)	klauspost/compress	2	10671291	100000	28008632	
+open an archive of 100000 entries (81 MiB)	klauspost/compress	3	11216042	100000	28008632	
+open an archive of 100000 entries (81 MiB)	klauspost/compress	4	10812750	100000	28008632	
+open an archive of 100000 entries (81 MiB)	klauspost/compress	5	10874917	100000	28008632	
+open an archive of 100000 entries (81 MiB)	klauspost/compress	6	10824792	100000	28008632	
+open an archive of 100000 entries (81 MiB)	klauspost/compress	7	10716625	100000	28008632	
+open and read all 100000 entries	gozipgo	1	546123541	100000	38105808	
+open and read all 100000 entries	gozipgo	2	547177209	100000	38105808	
+open and read all 100000 entries	gozipgo	3	544714791	100000	38105808	
+open and read all 100000 entries	gozipgo	4	546027417	100000	38105808	
+open and read all 100000 entries	gozipgo	5	547369167	100000	38105808	
+open and read all 100000 entries	gozipgo	6	547729500	100000	38105808	
+open and read all 100000 entries	gozipgo	7	544080875	100000	38105808	
+open and read all 100000 entries	archive/zip	1	785159583	100000	56116016	
+open and read all 100000 entries	archive/zip	2	785062709	100000	56116016	
+open and read all 100000 entries	archive/zip	3	784339917	100000	56116016	
+open and read all 100000 entries	archive/zip	4	784631042	100000	56116016	
+open and read all 100000 entries	archive/zip	5	785276542	100000	56116016	
+open and read all 100000 entries	archive/zip	6	783193125	100000	56116016	
+open and read all 100000 entries	archive/zip	7	786117042	100000	56116016	
+open and read all 100000 entries	klauspost/compress	1	532029917	100000	473650008	
+open and read all 100000 entries	klauspost/compress	2	518744250	100000	473650008	
+open and read all 100000 entries	klauspost/compress	3	519311042	100000	473650008	
+open and read all 100000 entries	klauspost/compress	4	521926167	100000	473650008	
+open and read all 100000 entries	klauspost/compress	5	521874875	100000	473650008	
+open and read all 100000 entries	klauspost/compress	6	525362500	100000	473650008	
+open and read all 100000 entries	klauspost/compress	7	521353917	100000	473650008	
+write Deflate, xml, 32 MiB	gozipgo	1	170091708	33554432	13571760	7194779
+write Deflate, xml, 32 MiB	gozipgo	2	168158542	33554432	13571760	7194779
+write Deflate, xml, 32 MiB	gozipgo	3	168238000	33554432	13571760	7194779
+write Deflate, xml, 32 MiB	gozipgo	4	167177917	33554432	13571760	7194779
+write Deflate, xml, 32 MiB	gozipgo	5	169582875	33554432	13571760	7194779
+write Deflate, xml, 32 MiB	gozipgo	6	168778667	33554432	13571760	7194779
+write Deflate, xml, 32 MiB	gozipgo	7	167105334	33554432	13571760	7194779
+write Deflate, xml, 32 MiB	archive/zip	1	677563083	33554432	819864	7266999
+write Deflate, xml, 32 MiB	archive/zip	2	671073417	33554432	819864	7266999
+write Deflate, xml, 32 MiB	archive/zip	3	676224333	33554432	819864	7266999
+write Deflate, xml, 32 MiB	archive/zip	4	672667875	33554432	819864	7266999
+write Deflate, xml, 32 MiB	archive/zip	5	676078458	33554432	819864	7266999
+write Deflate, xml, 32 MiB	archive/zip	6	670671417	33554432	819864	7266999
+write Deflate, xml, 32 MiB	archive/zip	7	679094416	33554432	819864	7266999
+write Deflate, xml, 32 MiB	archive/zip with compress/flate at its default level	1	1456514333	33554432	818640	6731617
+write Deflate, xml, 32 MiB	archive/zip with compress/flate at its default level	2	1459199792	33554432	818640	6731617
+write Deflate, xml, 32 MiB	archive/zip with compress/flate at its default level	3	1469222625	33554432	818640	6731617
+write Deflate, xml, 32 MiB	archive/zip with compress/flate at its default level	4	1460328083	33554432	818640	6731617
+write Deflate, xml, 32 MiB	archive/zip with compress/flate at its default level	5	1469429875	33554432	818640	6731617
+write Deflate, xml, 32 MiB	archive/zip with compress/flate at its default level	6	1467674042	33554432	818640	6731617
+write Deflate, xml, 32 MiB	archive/zip with compress/flate at its default level	7	1464435833	33554432	818640	6731617
+write Deflate, xml, 32 MiB	klauspost/compress	1	99992000	33554432	1096264	7584649
+write Deflate, xml, 32 MiB	klauspost/compress	2	100577083	33554432	1096264	7584649
+write Deflate, xml, 32 MiB	klauspost/compress	3	100085583	33554432	1096264	7584649
+write Deflate, xml, 32 MiB	klauspost/compress	4	99225916	33554432	1096264	7584649
+write Deflate, xml, 32 MiB	klauspost/compress	5	99474083	33554432	1096264	7584649
+write Deflate, xml, 32 MiB	klauspost/compress	6	99339208	33554432	1096264	7584649
+write Deflate, xml, 32 MiB	klauspost/compress	7	99980334	33554432	1096264	7584649
+write Deflate, xml, 32 MiB	gozipgo without the self-check	1	125805625	33554432	1808048	7194779
+write Deflate, xml, 32 MiB	gozipgo without the self-check	2	123667333	33554432	1808048	7194779
+write Deflate, xml, 32 MiB	gozipgo without the self-check	3	124422959	33554432	1808048	7194779
+write Deflate, xml, 32 MiB	gozipgo without the self-check	4	125598417	33554432	1808048	7194779
+write Deflate, xml, 32 MiB	gozipgo without the self-check	5	123600167	33554432	1808048	7194779
+write Deflate, xml, 32 MiB	gozipgo without the self-check	6	123352916	33554432	1808048	7194779
+write Deflate, xml, 32 MiB	gozipgo without the self-check	7	125172666	33554432	1808048	7194779
+write Deflate, table, 32 MiB	gozipgo	1	346028834	33554432	9344688	13094212
+write Deflate, table, 32 MiB	gozipgo	2	364573833	33554432	9344688	13094212
+write Deflate, table, 32 MiB	gozipgo	3	361027875	33554432	9344688	13094212
+write Deflate, table, 32 MiB	gozipgo	4	340301208	33554432	9344688	13094212
+write Deflate, table, 32 MiB	gozipgo	5	341114416	33554432	9344688	13094212
+write Deflate, table, 32 MiB	gozipgo	6	348735834	33554432	9344688	13094212
+write Deflate, table, 32 MiB	gozipgo	7	858074000	33554432	9344688	13094212
+write Deflate, table, 32 MiB	archive/zip	1	714963750	33554432	819864	13028297
+write Deflate, table, 32 MiB	archive/zip	2	732762000	33554432	819864	13028297
+write Deflate, table, 32 MiB	archive/zip	3	713174750	33554432	819864	13028297
+write Deflate, table, 32 MiB	archive/zip	4	716701000	33554432	819864	13028297
+write Deflate, table, 32 MiB	archive/zip	5	706770250	33554432	819864	13028297
+write Deflate, table, 32 MiB	archive/zip	6	713855250	33554432	819864	13028297
+write Deflate, table, 32 MiB	archive/zip	7	710095459	33554432	819864	13028297
+write Deflate, table, 32 MiB	archive/zip with compress/flate at its default level	1	1007125292	33554432	818640	12960172
+write Deflate, table, 32 MiB	archive/zip with compress/flate at its default level	2	1016762625	33554432	818640	12960172
+write Deflate, table, 32 MiB	archive/zip with compress/flate at its default level	3	1007893042	33554432	818640	12960172
+write Deflate, table, 32 MiB	archive/zip with compress/flate at its default level	4	1013397917	33554432	818640	12960172
+write Deflate, table, 32 MiB	archive/zip with compress/flate at its default level	5	1010386833	33554432	818640	12960172
+write Deflate, table, 32 MiB	archive/zip with compress/flate at its default level	6	1026701625	33554432	818640	12960172
+write Deflate, table, 32 MiB	archive/zip with compress/flate at its default level	7	1027825709	33554432	818640	12960172
+write Deflate, table, 32 MiB	klauspost/compress	1	259698833	33554432	1096264	13955637
+write Deflate, table, 32 MiB	klauspost/compress	2	254379792	33554432	1096264	13955637
+write Deflate, table, 32 MiB	klauspost/compress	3	253163791	33554432	1096264	13955637
+write Deflate, table, 32 MiB	klauspost/compress	4	251919250	33554432	1096264	13955637
+write Deflate, table, 32 MiB	klauspost/compress	5	244808834	33554432	1096264	13955637
+write Deflate, table, 32 MiB	klauspost/compress	6	239384792	33554432	1096264	13955637
+write Deflate, table, 32 MiB	klauspost/compress	7	240764292	33554432	1096264	13955637
+write Deflate, table, 32 MiB	gozipgo without the self-check	1	262165000	33554432	1808048	13094212
+write Deflate, table, 32 MiB	gozipgo without the self-check	2	261024291	33554432	1808048	13094212
+write Deflate, table, 32 MiB	gozipgo without the self-check	3	267418458	33554432	1808048	13094212
+write Deflate, table, 32 MiB	gozipgo without the self-check	4	264873792	33554432	1808048	13094212
+write Deflate, table, 32 MiB	gozipgo without the self-check	5	261552083	33554432	1808048	13094212
+write Deflate, table, 32 MiB	gozipgo without the self-check	6	266592958	33554432	1808048	13094212
+write Deflate, table, 32 MiB	gozipgo without the self-check	7	267457083	33554432	1808048	13094212
+write Deflate, random, 32 MiB	gozipgo	1	75822917	33554432	7886528	33564857
+write Deflate, random, 32 MiB	gozipgo	2	75497000	33554432	7886528	33564857
+write Deflate, random, 32 MiB	gozipgo	3	75423625	33554432	7886528	33564857
+write Deflate, random, 32 MiB	gozipgo	4	75661667	33554432	7886528	33564857
+write Deflate, random, 32 MiB	gozipgo	5	75866166	33554432	7886528	33564857
+write Deflate, random, 32 MiB	gozipgo	6	75773834	33554432	7886528	33564857
+write Deflate, random, 32 MiB	gozipgo	7	75290042	33554432	7886528	33564857
+write Deflate, random, 32 MiB	archive/zip	1	292622709	33554432	819864	33564807
+write Deflate, random, 32 MiB	archive/zip	2	297211042	33554432	819864	33564807
+write Deflate, random, 32 MiB	archive/zip	3	287927042	33554432	819864	33564807
+write Deflate, random, 32 MiB	archive/zip	4	289685708	33554432	819864	33564807
+write Deflate, random, 32 MiB	archive/zip	5	291801167	33554432	819864	33564807
+write Deflate, random, 32 MiB	archive/zip	6	290731958	33554432	819864	33564807
+write Deflate, random, 32 MiB	archive/zip	7	295497583	33554432	819864	33564807
+write Deflate, random, 32 MiB	archive/zip with compress/flate at its default level	1	280958792	33554432	818640	33564807
+write Deflate, random, 32 MiB	archive/zip with compress/flate at its default level	2	294776917	33554432	818640	33564807
+write Deflate, random, 32 MiB	archive/zip with compress/flate at its default level	3	292950875	33554432	818640	33564807
+write Deflate, random, 32 MiB	archive/zip with compress/flate at its default level	4	289519541	33554432	818640	33564807
+write Deflate, random, 32 MiB	archive/zip with compress/flate at its default level	5	288365041	33554432	818640	33564807
+write Deflate, random, 32 MiB	archive/zip with compress/flate at its default level	6	295015541	33554432	818640	33564807
+write Deflate, random, 32 MiB	archive/zip with compress/flate at its default level	7	293810125	33554432	818640	33564807
+write Deflate, random, 32 MiB	klauspost/compress	1	4933333	33554432	6088	33557129
+write Deflate, random, 32 MiB	klauspost/compress	2	4964375	33554432	6088	33557129
+write Deflate, random, 32 MiB	klauspost/compress	3	4700458	33554432	6088	33557129
+write Deflate, random, 32 MiB	klauspost/compress	4	4807792	33554432	6088	33557129
+write Deflate, random, 32 MiB	klauspost/compress	5	4698209	33554432	6088	33557129
+write Deflate, random, 32 MiB	klauspost/compress	6	4652875	33554432	6088	33557129
+write Deflate, random, 32 MiB	klauspost/compress	7	4746334	33554432	6088	33557129
+write Deflate, random, 32 MiB	gozipgo without the self-check	1	71212916	33554432	1808048	33564857
+write Deflate, random, 32 MiB	gozipgo without the self-check	2	70628500	33554432	1808048	33564857
+write Deflate, random, 32 MiB	gozipgo without the self-check	3	71173583	33554432	1808048	33564857
+write Deflate, random, 32 MiB	gozipgo without the self-check	4	70600334	33554432	1808048	33564857
+write Deflate, random, 32 MiB	gozipgo without the self-check	5	70526000	33554432	1808048	33564857
+write Deflate, random, 32 MiB	gozipgo without the self-check	6	70611833	33554432	1808048	33564857
+write Deflate, random, 32 MiB	gozipgo without the self-check	7	70908250	33554432	1808048	33564857
+write Deflate, zeros, 32 MiB	gozipgo	1	31740500	33554432	173127344	39110
+write Deflate, zeros, 32 MiB	gozipgo	2	27668875	33554432	173127344	39110
+write Deflate, zeros, 32 MiB	gozipgo	3	27609750	33554432	173127344	39110
+write Deflate, zeros, 32 MiB	gozipgo	4	28302000	33554432	173127344	39110
+write Deflate, zeros, 32 MiB	gozipgo	5	29208833	33554432	173127344	39110
+write Deflate, zeros, 32 MiB	gozipgo	6	28133375	33554432	173127344	39110
+write Deflate, zeros, 32 MiB	gozipgo	7	29457166	33554432	173127344	39110
+write Deflate, zeros, 32 MiB	archive/zip	1	41041000	33554432	6168	32750
+write Deflate, zeros, 32 MiB	archive/zip	2	41152834	33554432	6168	32750
+write Deflate, zeros, 32 MiB	archive/zip	3	41513292	33554432	6168	32750
+write Deflate, zeros, 32 MiB	archive/zip	4	40971666	33554432	6168	32750
+write Deflate, zeros, 32 MiB	archive/zip	5	41020416	33554432	6168	32750
+write Deflate, zeros, 32 MiB	archive/zip	6	40960334	33554432	6168	32750
+write Deflate, zeros, 32 MiB	archive/zip	7	40987083	33554432	6168	32750
+write Deflate, zeros, 32 MiB	archive/zip with compress/flate at its default level	1	41055875	33554432	818640	32750
+write Deflate, zeros, 32 MiB	archive/zip with compress/flate at its default level	2	40929917	33554432	818640	32750
+write Deflate, zeros, 32 MiB	archive/zip with compress/flate at its default level	3	40886292	33554432	818640	32750
+write Deflate, zeros, 32 MiB	archive/zip with compress/flate at its default level	4	41112625	33554432	818640	32750
+write Deflate, zeros, 32 MiB	archive/zip with compress/flate at its default level	5	41162792	33554432	818640	32750
+write Deflate, zeros, 32 MiB	archive/zip with compress/flate at its default level	6	40859792	33554432	818640	32750
+write Deflate, zeros, 32 MiB	archive/zip with compress/flate at its default level	7	40954500	33554432	818640	32750
+write Deflate, zeros, 32 MiB	klauspost/compress	1	7069041	33554432	1096264	33315
+write Deflate, zeros, 32 MiB	klauspost/compress	2	7080500	33554432	1096264	33315
+write Deflate, zeros, 32 MiB	klauspost/compress	3	6992292	33554432	1096264	33315
+write Deflate, zeros, 32 MiB	klauspost/compress	4	6923125	33554432	1096264	33315
+write Deflate, zeros, 32 MiB	klauspost/compress	5	6949208	33554432	1096264	33315
+write Deflate, zeros, 32 MiB	klauspost/compress	6	6933917	33554432	1096264	33315
+write Deflate, zeros, 32 MiB	klauspost/compress	7	6962584	33554432	1096264	33315
+write Deflate, zeros, 32 MiB	gozipgo without the self-check	1	17383167	33554432	1808048	39110
+write Deflate, zeros, 32 MiB	gozipgo without the self-check	2	17638708	33554432	1808048	39110
+write Deflate, zeros, 32 MiB	gozipgo without the self-check	3	17643250	33554432	1808048	39110
+write Deflate, zeros, 32 MiB	gozipgo without the self-check	4	17500875	33554432	1808048	39110
+write Deflate, zeros, 32 MiB	gozipgo without the self-check	5	17530250	33554432	1808048	39110
+write Deflate, zeros, 32 MiB	gozipgo without the self-check	6	17347416	33554432	1808048	39110
+write Deflate, zeros, 32 MiB	gozipgo without the self-check	7	17492792	33554432	1808048	39110
+write Stored, 32 MiB	gozipgo	1	2862625	33554432	944	33554562
+write Stored, 32 MiB	gozipgo	2	2905458	33554432	944	33554562
+write Stored, 32 MiB	gozipgo	3	2907208	33554432	944	33554562
+write Stored, 32 MiB	gozipgo	4	2880208	33554432	944	33554562
+write Stored, 32 MiB	gozipgo	5	3141459	33554432	944	33554562
+write Stored, 32 MiB	gozipgo	6	3115292	33554432	944	33554562
+write Stored, 32 MiB	gozipgo	7	3104042	33554432	944	33554562
+write Stored, 32 MiB	archive/zip	1	3088125	33554432	4752	33554562
+write Stored, 32 MiB	archive/zip	2	3140667	33554432	4752	33554562
+write Stored, 32 MiB	archive/zip	3	3126584	33554432	4752	33554562
+write Stored, 32 MiB	archive/zip	4	3138166	33554432	4752	33554562
+write Stored, 32 MiB	archive/zip	5	3125167	33554432	4752	33554562
+write Stored, 32 MiB	archive/zip	6	3094125	33554432	4752	33554562
+write Stored, 32 MiB	archive/zip	7	3100834	33554432	4752	33554562
+write Stored, 32 MiB	archive/zip with compress/flate at its default level	1	3091000	33554432	4960	33554562
+write Stored, 32 MiB	archive/zip with compress/flate at its default level	2	3089833	33554432	4960	33554562
+write Stored, 32 MiB	archive/zip with compress/flate at its default level	3	3087334	33554432	4960	33554562
+write Stored, 32 MiB	archive/zip with compress/flate at its default level	4	3152791	33554432	4960	33554562
+write Stored, 32 MiB	archive/zip with compress/flate at its default level	5	3123917	33554432	4960	33554562
+write Stored, 32 MiB	archive/zip with compress/flate at its default level	6	3086375	33554432	4960	33554562
+write Stored, 32 MiB	archive/zip with compress/flate at its default level	7	3104916	33554432	4960	33554562
+write Stored, 32 MiB	klauspost/compress	1	3116083	33554432	4672	33554562
+write Stored, 32 MiB	klauspost/compress	2	3113667	33554432	4672	33554562
+write Stored, 32 MiB	klauspost/compress	3	3090708	33554432	4672	33554562
+write Stored, 32 MiB	klauspost/compress	4	3125750	33554432	4672	33554562
+write Stored, 32 MiB	klauspost/compress	5	3120084	33554432	4672	33554562
+write Stored, 32 MiB	klauspost/compress	6	3132292	33554432	4672	33554562
+write Stored, 32 MiB	klauspost/compress	7	3129250	33554432	4672	33554562
+write Stored, 32 MiB	gozipgo without the self-check	1	3130208	33554432	944	33554562
+write Stored, 32 MiB	gozipgo without the self-check	2	3197916	33554432	944	33554562
+write Stored, 32 MiB	gozipgo without the self-check	3	3135917	33554432	944	33554562
+write Stored, 32 MiB	gozipgo without the self-check	4	3177708	33554432	944	33554562
+write Stored, 32 MiB	gozipgo without the self-check	5	3137500	33554432	944	33554562
+write Stored, 32 MiB	gozipgo without the self-check	6	3125375	33554432	944	33554562
+write Stored, 32 MiB	gozipgo without the self-check	7	3129541	33554432	944	33554562
+write Deflate, 100000 entries of 1 to 4 KiB	gozipgo	1	2137117375	254783152	48413648	87518284
+write Deflate, 100000 entries of 1 to 4 KiB	gozipgo	2	2147263875	254783152	48413648	87518284
+write Deflate, 100000 entries of 1 to 4 KiB	gozipgo	3	2169747375	254783152	48413648	87518284
+write Deflate, 100000 entries of 1 to 4 KiB	gozipgo	4	2131869041	254783152	48413648	87518284
+write Deflate, 100000 entries of 1 to 4 KiB	gozipgo	5	2134961792	254783152	48413648	87518284
+write Deflate, 100000 entries of 1 to 4 KiB	gozipgo	6	2142165750	254783152	48413648	87518284
+write Deflate, 100000 entries of 1 to 4 KiB	gozipgo	7	2137194083	254783152	48413648	87518284
+write Deflate, 100000 entries of 1 to 4 KiB	archive/zip	1	3622809708	254783152	52516000	85916923
+write Deflate, 100000 entries of 1 to 4 KiB	archive/zip	2	3620385166	254783152	52516000	85916923
+write Deflate, 100000 entries of 1 to 4 KiB	archive/zip	3	3634673042	254783152	52516000	85916923
+write Deflate, 100000 entries of 1 to 4 KiB	archive/zip	4	3614968417	254783152	52516000	85916923
+write Deflate, 100000 entries of 1 to 4 KiB	archive/zip	5	3614792083	254783152	52516000	85916923
+write Deflate, 100000 entries of 1 to 4 KiB	archive/zip	6	3744712250	254783152	52516000	85916923
+write Deflate, 100000 entries of 1 to 4 KiB	archive/zip	7	3605819834	254783152	52516000	85916923
+write Deflate, 100000 entries of 1 to 4 KiB	archive/zip with compress/flate at its default level	1	4360439875	254783152	81419707048	85845743
+write Deflate, 100000 entries of 1 to 4 KiB	archive/zip with compress/flate at its default level	2	4220278459	254783152	81419707048	85845743
+write Deflate, 100000 entries of 1 to 4 KiB	archive/zip with compress/flate at its default level	3	4689954292	254783152	81419707048	85845743
+write Deflate, 100000 entries of 1 to 4 KiB	archive/zip with compress/flate at its default level	4	4362675541	254783152	81419707048	85845743
+write Deflate, 100000 entries of 1 to 4 KiB	archive/zip with compress/flate at its default level	5	4368421916	254783152	81419707048	85845743
+write Deflate, 100000 entries of 1 to 4 KiB	archive/zip with compress/flate at its default level	6	4209489500	254783152	81419707048	85845743
+write Deflate, 100000 entries of 1 to 4 KiB	archive/zip with compress/flate at its default level	7	4216889625	254783152	81419707048	85845743
+write Deflate, 100000 entries of 1 to 4 KiB	klauspost/compress	1	857404833	254783152	52792400	90028225
+write Deflate, 100000 entries of 1 to 4 KiB	klauspost/compress	2	852238333	254783152	52792400	90028225
+write Deflate, 100000 entries of 1 to 4 KiB	klauspost/compress	3	854662417	254783152	52792400	90028225
+write Deflate, 100000 entries of 1 to 4 KiB	klauspost/compress	4	865702834	254783152	52792400	90028225
+write Deflate, 100000 entries of 1 to 4 KiB	klauspost/compress	5	847840708	254783152	52792400	90028225
+write Deflate, 100000 entries of 1 to 4 KiB	klauspost/compress	6	848643416	254783152	52792400	90028225
+write Deflate, 100000 entries of 1 to 4 KiB	klauspost/compress	7	849256208	254783152	52792400	90028225
+write Deflate, 100000 entries of 1 to 4 KiB	gozipgo without the self-check	1	1596072250	254783152	48317456	87518284
+write Deflate, 100000 entries of 1 to 4 KiB	gozipgo without the self-check	2	1592134417	254783152	48317456	87518284
+write Deflate, 100000 entries of 1 to 4 KiB	gozipgo without the self-check	3	1593599583	254783152	48317456	87518284
+write Deflate, 100000 entries of 1 to 4 KiB	gozipgo without the self-check	4	1592082333	254783152	48317456	87518284
+write Deflate, 100000 entries of 1 to 4 KiB	gozipgo without the self-check	5	1612258875	254783152	48317456	87518284
+write Deflate, 100000 entries of 1 to 4 KiB	gozipgo without the self-check	6	1587221375	254783152	48317456	87518284
+write Deflate, 100000 entries of 1 to 4 KiB	gozipgo without the self-check	7	1588691917	254783152	48317456	87518284
 program size	no ZIP library					1471266
-program size	gozipgo					1674674
+program size	gozipgo					1674706
 program size	archive/zip					1878578
 program size	klauspost/compress					2012946
