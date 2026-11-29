@@ -58,6 +58,12 @@ const (
 
 	// Dane bez dopasowań: po każdych 2^missShift kolejnych pozycjach bez trafienia o jedną pozycję więcej idzie
 	// literałem bez szukania, najwyżej maxSkip naraz. Pierwsze trafienie zeruje licznik.
+	//
+	// Blok surowy: gdy przeskok jest największy, a blok nie ma dotąd żadnego dopasowania, jego literały nie
+	// trafiają już na listę symboli, tylko zostają w buforze. Szukanie dopasowań biegnie bez zmian; pierwsze
+	// znalezione kończy blok. Częstości bajtów liczy wtedy block, z danych, i wybiera postać bloku tym samym
+	// rachunkiem co zawsze, więc blok surowy różni się od zwykłego tylko długością (do maxBlockBytes zamiast
+	// maxTokens symboli).
 	missShift = 5
 	maxSkip   = 32
 
@@ -124,6 +130,51 @@ var fixedLitLen, fixedDist = func() (l, d code) {
 	return
 }()
 
+// sortKeys porządkuje a rosnąco; tmp to miejsce robocze tej samej długości. Krótkie odcinki przez wstawianie,
+// potem scalanie odcinków coraz dłuższych.
+func sortKeys(a, tmp []uint64) {
+	const run = 8
+	n := len(a)
+	if n < 2 {
+		return
+	}
+	for lo := 0; lo < n; lo += run {
+		hi := min(lo+run, n)
+		for i := lo + 1; i < hi; i++ {
+			v := a[i]
+			k := i
+			for k > lo && a[k-1] > v {
+				a[k] = a[k-1]
+				k--
+			}
+			a[k] = v
+		}
+	}
+	src, dst := a, tmp
+	for width := run; width < n; width *= 2 {
+		for lo := 0; lo < n; lo += 2 * width {
+			mid, hi := min(lo+width, n), min(lo+2*width, n)
+			i, j, k := lo, mid, lo
+			for i < mid && j < hi {
+				if src[j] < src[i] {
+					dst[k] = src[j]
+					j++
+				} else {
+					dst[k] = src[i]
+					i++
+				}
+				k++
+			}
+			k += copy(dst[k:], src[i:mid])
+			copy(dst[k:], src[j:hi])
+		}
+		src, dst = dst, src
+	}
+	if &src[0] != &a[0] {
+		copy(a, src)
+	}
+}
+
 // code to kod Huffmana alfabetu o najwyżej 288 symbolach: długości i słowa kodowe z odwróconą kolejnością bitów,
 // gotowe do zapisu od najmłodszego bitu.
 type code struct {
@@ -163,21 +214,22 @@ func (c *code) assign(n int) {
 // Symbole są brane od początku uporządkowania, więc na każdym poziomie wystarczy policzyć, ile ich wzięto.
 // Remisy rozstrzyga stała reguła (symbol przed parą), więc wynik zależy tylko od częstości.
 func (c *code) build(freq []int32, limit int) {
-	var syms [numLitLen]uint16
-	var weight [numLitLen]int64
+	// Symbole uporządkowane rosnąco według (częstość, numer). Klucz łączy oba w jedną liczbę, więc klucze są
+	// różne i wynik nie zależy od sposobu sortowania.
+	var keys, tmp [numLitLen]uint64
 	n := 0
 	for i, f := range freq {
 		c.length[i] = 0
 		if f > 0 {
-			// wstawianie do uporządkowanej listy; numery rosną, więc przy równej częstości nowy idzie na koniec
-			k := n
-			for k > 0 && weight[k-1] > int64(f) {
-				syms[k], weight[k] = syms[k-1], weight[k-1]
-				k--
-			}
-			syms[k], weight[k] = uint16(i), int64(f)
+			keys[n] = uint64(f)<<16 | uint64(i)
 			n++
 		}
+	}
+	sortKeys(keys[:n], tmp[:n])
+	var syms [numLitLen]uint16
+	var weight [numLitLen]int64
+	for i, k := range keys[:n] {
+		syms[i], weight[i] = uint16(k), int64(k>>16)
 	}
 	switch n {
 	case 0:
@@ -193,7 +245,8 @@ func (c *code) build(freq []int32, limit int) {
 		take := 2*n - 2
 		// leaf[l][k]: czy pozycja k listy poziomu l jest symbolem (a nie parą). Listy są ucięte do take pozycji.
 		var leaf [maxCodeBits][2 * numLitLen]bool
-		var prev, cur [2 * numLitLen]int64
+		var lists [2][2 * numLitLen]int64
+		prev, cur := &lists[0], &lists[1]
 		prevLen := 0
 		for l := 0; l < limit; l++ {
 			pairs := prevLen / 2
@@ -212,7 +265,7 @@ func (c *code) build(freq []int32, limit int) {
 				}
 				k++
 			}
-			prev, prevLen = cur, k
+			prev, cur, prevLen = cur, prev, k
 		}
 		for l := limit - 1; l >= 0 && take > 0; l-- {
 			leaves := 0
@@ -247,7 +300,8 @@ type Writer struct {
 
 	// Odroczone dopasowanie znalezione na pozycji pos−1; pendLen = 0, gdy go nie ma.
 	pendLen, pendDist int
-	misses            int // kolejne pozycje bez dopasowania
+	misses            int  // kolejne pozycje bez dopasowania
+	raw               bool // bieżący blok jest surowy: same literały, brane z bufora
 
 	// Symbole bieżącego bloku. Literał: bajt; dopasowanie: 1<<31 | symbol odległości<<24 | (długość−3)<<16 |
 	// (odległość−1). Częstości symboli są liczone na bieżąco.
@@ -289,6 +343,7 @@ func (w *Writer) Reset(dst io.Writer) {
 	w.dst, w.err = dst, nil
 	w.start, w.pos, w.blockStart = w.n, w.n, w.n
 	w.pendLen, w.pendDist, w.misses = 0, 0, 0
+	w.raw = false
 	w.nt = 0
 	w.litFreq, w.distFreq = [numLitLen]int32{}, [numDist]int32{}
 	w.acc, w.nbits, w.o = 0, 0, 0
@@ -386,6 +441,7 @@ func (w *Writer) compress(final bool) {
 	head, headL := (*[1 << shortBits]int32)(w.head), (*[1 << longBits]int32)(w.headL)
 	tokens, litFreq := w.tokens, &w.litFreq
 	p, nt, misses := w.pos, w.nt, w.misses
+	raw := w.raw
 	pendLen, pendDist := w.pendLen, w.pendDist
 	start := w.start
 	end := n - lookahead // ostatnia pozycja z pełnym zapasem
@@ -394,9 +450,9 @@ func (w *Writer) compress(final bool) {
 	}
 	for p <= end {
 		if pendLen == 0 && (nt > maxTokens-tokenSlack || p-w.blockStart > maxBlockBytes-byteSlack) {
-			w.pos, w.nt = p, nt
+			w.pos, w.nt, w.raw = p, nt, raw
 			w.block(false)
-			nt = 0
+			nt, raw = 0, false
 			if w.err != nil {
 				break
 			}
@@ -426,17 +482,34 @@ func (w *Writer) compress(final bool) {
 			dist = 0
 		}
 
+		if raw && dist != 0 {
+			// Dopasowanie kończy blok surowy na tej pozycji; następny blok zaczyna się od niego.
+			w.pos, w.nt, w.raw = p, nt, raw
+			w.block(false)
+			nt, raw = 0, false
+			if w.err != nil {
+				break
+			}
+		}
 		from := p // początek dopasowania do wydania
 		if dist == 0 {
 			if pendLen == 0 {
 				// Nic tu nie pasuje: literał, a po dłuższej serii takich pozycji kilka następnych bez szukania.
 				misses++
 				skip := min(misses>>missShift, maxSkip, n-p-1)
+				if raw {
+					p += 1 + skip // literały bloku surowego zostają w buforze
+					continue
+				}
 				for stop := p + 1 + skip; p < stop; p++ {
 					tokens[nt] = uint32(buf[p])
 					litFreq[buf[p]]++
 					nt++
 				}
+				// Największy przeskok w bloku bez dopasowań: dalej blok jest surowy. Przy obecnych stałych blok
+				// z dopasowaniem nie dochodzi do największego przeskoku (trzeba na to więcej literałów, niż
+				// mieści lista symboli); drugi warunek uniezależnia poprawność od tych stałych.
+				raw = skip == maxSkip && nt == p-w.blockStart
 				continue
 			}
 			// Pozycja p nie ma nic dłuższego: wydajemy dopasowanie odroczone, które zaczyna się na p−1.
@@ -489,6 +562,7 @@ func (w *Writer) compress(final bool) {
 			nt++
 		}
 	}
+	w.raw = raw
 	w.pos, w.nt, w.misses, w.pendLen, w.pendDist = p, nt, misses, pendLen, pendDist
 }
 
@@ -500,6 +574,27 @@ func (w *Writer) block(final bool) {
 		return
 	}
 	blockLen := w.pos - w.blockStart
+	raw := w.raw
+	if raw {
+		// Blok surowy to same literały: bajty bufora od początku bloku. Lista symboli ma tylko ich część,
+		// więc częstości liczymy od nowa z danych, czterema licznikami naraz (bez zależności między kolejnymi
+		// bajtami o tej samej wartości).
+		var h [4][256]int32
+		d := w.buf[w.blockStart:w.pos]
+		for len(d) >= 4 {
+			h[0][d[0]]++
+			h[1][d[1]]++
+			h[2][d[2]]++
+			h[3][d[3]]++
+			d = d[4:]
+		}
+		for _, b := range d {
+			h[0][b]++
+		}
+		for i := 0; i < 256; i++ {
+			w.litFreq[i] = h[0][i] + h[1][i] + h[2][i] + h[3][i]
+		}
+	}
 	w.litFreq[endOfBlock]++
 	w.lit.build(w.litFreq[:], maxCodeBits)
 	w.dist.build(w.distFreq[:], maxCodeBits)
@@ -559,7 +654,7 @@ func (w *Writer) block(final bool) {
 		w.write(w.buf[w.blockStart : w.blockStart+blockLen])
 	case fixed <= dynamic:
 		w.bits(last|1<<1, 3) // BTYPE 01
-		w.symbols(&fixedLitLen, &fixedDist)
+		w.body(&fixedLitLen, &fixedDist, raw, blockLen)
 	default:
 		w.bits(last|2<<1, 3) // BTYPE 10
 		w.bits(uint64(hlit-257), 5)
@@ -580,7 +675,7 @@ func (w *Writer) block(final bool) {
 				w.bits(uint64(v>>8), 7)
 			}
 		}
-		w.symbols(&w.lit, &w.dist)
+		w.body(&w.lit, &w.dist, raw, blockLen)
 	}
 	w.blockStart += blockLen
 	w.nt = 0
@@ -668,6 +763,39 @@ func (w *Writer) symbols(lit, dist *code) {
 		}
 		acc |= (uint64(dist.word[ds]) | uint64(t&(1<<de-1))<<dist.length[ds]) << nb
 		nb += uint(dist.length[ds]) + de
+	}
+	w.acc, w.nbits, w.o = acc, nb, o
+	w.spill()
+	w.bits(uint64(lit.word[endOfBlock]), uint(lit.length[endOfBlock]))
+}
+
+// body zapisuje treść bloku podanymi kodami: symbole z listy albo, w bloku surowym, bajty bufora jako literały.
+func (w *Writer) body(lit, dist *code, raw bool, blockLen int) {
+	if raw {
+		w.literals(lit, w.buf[w.blockStart:w.blockStart+blockLen])
+		return
+	}
+	w.symbols(lit, dist)
+}
+
+// literals zapisuje bajty jako literały podanym kodem i znak końca bloku; zapis bitów jak w symbols.
+func (w *Writer) literals(lit *code, data []byte) {
+	acc, nb, out, o := w.acc, w.nbits, w.out, w.o
+	for _, t := range data {
+		// przed literałem (do 15 bitów) zostaje najwyżej 48 bitów
+		if nb > 48 {
+			binary.LittleEndian.PutUint64(out[o:], acc)
+			k := nb >> 3
+			o += int(k)
+			acc >>= k * 8
+			nb &= 7
+			if o > len(out)-8 {
+				w.write(out[:o])
+				o = 0
+			}
+		}
+		acc |= uint64(lit.word[t]) << nb
+		nb += uint(lit.length[t])
 	}
 	w.acc, w.nbits, w.o = acc, nb, o
 	w.spill()

@@ -138,6 +138,11 @@ RFC 1951, rozdziały 3 i 4. Jeden algorytm, stałe parametry, żadnych poziomów
   (dopasowanie krótsze niż 32 bajty jest wydawane dopiero, gdy następna pozycja nie daje dłuższego); dopasowanie
   jest rozszerzane wstecz o literały, które stoją tuż przed nim; na danych bez dopasowań koder przeskakuje do
   32 pozycji bez szukania (parametry i ich pomiar: ADR 0007);
+- blok surowy: gdy przeskok jest największy, a blok nie ma jeszcze dopasowania, jego literały nie trafiają na
+  listę symboli, tylko zostają w buforze; szukanie dopasowań biegnie bez zmian i pierwsze znalezione kończy
+  blok. Częstości bajtów takiego bloku są liczone z danych na jego końcu, a postać bloku wybiera ten sam
+  rachunek co zawsze, więc blok surowy różni się od zwykłego tylko długością: do 65 535 bajtów zamiast 16 384
+  symboli (ADR 0007 pkt 11);
 - pozycja jest kodowana, gdy ma przed sobą 266 bajtów danych albo strumień się kończy, więc wynik nie zależy od
   podziału danych na zapisy;
 - blok kończy się przed 16 384 symbolami i 65 535 bajtami wejścia i dostaje najtańszą z trzech postaci

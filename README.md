@@ -15,15 +15,15 @@ standard library and the `zip` package of [klauspost/compress](https://github.co
 | Archives of real programs read with the recorded content, of 28[^conf] | 18 strict, 28 with named options | 28 🥇 | 28 🥇 |
 | Its own archives read back by five other programs, of 7[^written] | 7 | not measured | not measured |
 | Dependencies outside the standard library | 0 🥇 | 0 🥇 | 0 🥇 |
-| Added to a program[^size] | 203 kB 🥇 | 407 kB | 541 kB |
-| Reading, 32 MiB of markup (Deflate)[^bench] | 705 MB/s 🥇 | 395 MB/s | 575 MB/s |
-| Reading, 32 MiB of numeric rows (Deflate) | 432 MB/s 🥇 | 240 MB/s | 359 MB/s |
-| Reading 100,000 small entries, opening included | 546 ms | 785 ms | 522 ms 🥇 |
+| Added to a program[^size] | 219 kB 🥇 | 407 kB | 541 kB |
+| Reading, 32 MiB of markup (Deflate)[^bench] | 722 MB/s 🥇 | 397 MB/s | 564 MB/s |
+| Reading, 32 MiB of numeric rows (Deflate) | 426 MB/s 🥇 | 238 MB/s | 354 MB/s |
+| Reading 100,000 small entries, opening included | 553 ms | 788 ms | 523 ms 🥇 |
 | Memory allocated for that | 36 MiB 🥇 | 54 MiB | 452 MiB |
-| Opening an archive of 100,000 entries[^open] | 41.5 ms | 10.9 ms | 10.8 ms 🥇 |
-| Writing, 32 MiB of markup (Deflate)[^check] | 199 MB/s, 270 MB/s unchecked | 50 MB/s | 336 MB/s 🥇 |
-| Writing, 32 MiB of numeric rows (Deflate) | 96 MB/s, 127 MB/s unchecked | 47 MB/s | 133 MB/s 🥇 |
-| Writing 100,000 small entries | 119 MB/s, 160 MB/s unchecked | 70 MB/s | 299 MB/s 🥇 |
+| Opening an archive of 100,000 entries[^open] | 42.5 ms | 11.3 ms | 11.1 ms 🥇 |
+| Writing, 32 MiB of markup (Deflate)[^check] | 198 MB/s, 267 MB/s unchecked | 49 MB/s | 337 MB/s 🥇 |
+| Writing, 32 MiB of numeric rows (Deflate) | 97 MB/s, 125 MB/s unchecked | 47 MB/s | 139 MB/s 🥇 |
+| Writing 100,000 small entries | 129 MB/s, 176 MB/s unchecked | 71 MB/s | 300 MB/s 🥇 |
 | Archive of 32 MiB of markup[^arch] | 7.19 MB 🥇 | 7.27 MB | 7.58 MB |
 | Archive of 32 MiB of numeric rows | 13.09 MB | 13.03 MB 🥇 | 13.96 MB |
 | Local headers checked against the directory | yes, when the archive is opened | no | no |
@@ -87,16 +87,16 @@ it: [How the comparison was measured](#how-the-comparison-was-measured), in full
 - **The same bytes every time.** The writer never reads the clock, adds no extra fields, and has its own DEFLATE
   compressor with one fixed algorithm. Checksums of its output are kept in the repository and compared on every
   system of the CI and with two versions of Go.
-- **Small and self-contained**: 203 kB added to a program, half of what `archive/zip` adds; its own DEFLATE
+- **Small and self-contained**: 219 kB added to a program, about half of what `archive/zip` adds; its own DEFLATE
   decoder and compressor written from RFC 1951; no file system and no network, only `io.ReaderAt` in and
   `io.Writer` out.
 - **Evidence, not claims**: 87 numbered requirements, each with a test; every field of the format has a recorded
   verdict; every number here comes from a tool in the repository and a raw result next to it.
 
-Where it is weaker: klauspost/compress writes faster, 1.4 to 2.5 times (up to 1.9 times against the writer
+Where it is weaker: klauspost/compress writes faster, 1.4 to 2.3 times (up to 1.7 times against the writer
 without its self-check), at the price of larger archives, and reads many small entries and content made of one
-repeated byte up to 1.2 times faster, the first with twelve times the memory. On content that does not compress, such as images, it writes sixteen
-times faster: it recognizes such data and copies them, gozipgo does not yet. Opening an archive takes gozipgo
+repeated byte up to 1.2 times faster, the first with twelve times the memory. On content that does not compress, such as images, it writes six
+times faster: gozipgo copies such data too, but keeps looking for repeats in them. Opening an archive takes gozipgo
 about four times as long as the others. In strict mode it refuses real archives that other programs open, above all those with names
 outside ASCII and no UTF-8 flag. It does not repair damaged archives, does not extract to disk, and has no
 encryption, no multi-volume archives and no methods other than Stored and Deflate. gozipgo is new and has one consumer so

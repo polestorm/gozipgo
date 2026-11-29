@@ -10,6 +10,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
+	"sort"
 	"strings"
 	"sync"
 	"testing"
@@ -246,6 +248,149 @@ func TestBlockLimits(t *testing.T) {
 	}
 	if split := compress(t, data, 4097); !bytes.Equal(split, c) {
 		t.Error("output depends on how the input is split")
+	}
+}
+
+// roundTrip sprawdza strumień danych obu dekoderami oraz to, że nie zależy on od podziału wejścia na zapisy
+// ani od miejsca w buforze kodera; zwraca strumień.
+func roundTrip(t *testing.T, label string, data []byte) []byte {
+	t.Helper()
+	c := compress(t, data)
+	if got := expand(t, c); !bytes.Equal(got, data) {
+		t.Errorf("%s: own decoder gives different data", label)
+	}
+	if got := expandStdlib(t, c); !bytes.Equal(got, data) {
+		t.Errorf("%s: compress/flate gives different data", label)
+	}
+	for _, chunk := range []int{333, 4097, 70001} {
+		if split := compress(t, data, chunk); !bytes.Equal(split, c) {
+			t.Errorf("%s: output depends on how the input is split (%d)", label, chunk)
+		}
+	}
+	if moved := displaced(t, data, sample(2, 5000), bufSize/2+len(data)%4096, 4097); !bytes.Equal(moved, c) {
+		t.Errorf("%s: output depends on the position in the input buffer", label)
+	}
+	return c
+}
+
+// TestRawBlocks: blok surowy (same literały, bez listy symboli) daje poprawny strumień na każdej granicy:
+// tuż przy progu wejścia w tryb (największy przeskok, czyli około 17 400 bajtów szumu), na końcu strumienia przy
+// każdej reszcie z dzielenia długości bloku przez cztery, przy pierwszym dopasowaniu po szumie i przy powrocie
+// do szumu. Szum idzie blokami niezakodowanymi dłuższymi niż lista symboli, a szum o 64 wartościach, którego nie
+// zmniejszy żadne dopasowanie, blokami dynamicznymi do sześciu ósmych rozmiaru.
+// REQ: ZW-006 ZW-008
+func TestRawBlocks(t *testing.T) {
+	noise := sample(1, 1<<20)
+	sizes := []int{maxTokens - tokenSlack, maxTokens, maxTokens + 1, maxBlockBytes - byteSlack, maxBlockBytes,
+		maxBlockBytes + 1, 2*maxBlockBytes + 77, len(noise)}
+	for n := 17380; n < 17460; n += 7 { // okolice pierwszego największego przeskoku
+		sizes = append(sizes, n)
+	}
+	for n := 100000; n < 100008; n++ { // każda reszta z dzielenia przez cztery na końcu strumienia
+		sizes = append(sizes, n)
+	}
+	for _, n := range sizes {
+		c := roundTrip(t, fmt.Sprintf("noise %d", n), noise[:n])
+		if blocks := n/(maxTokens-tokenSlack-maxSkip) + 1; len(c) > n+5*blocks {
+			t.Errorf("noise %d: %d bytes, want at most 5 bytes for each of %d blocks", n, len(c), blocks)
+		}
+	}
+	// Szum idzie samymi blokami niezakodowanymi. Pierwszy jest zwykły (przeskok dopiero rośnie), następne są
+	// dłuższe, niż pomieści lista symboli: to bloki surowe. Megabajt szumu mieści się w tylu blokach, ile
+	// wynika z limitu bajtów bloku, a nie z długości listy.
+	c := compress(t, noise)
+	longest := 0
+	for at := 0; at < len(c); {
+		if c[at]>>1&3 != 0 {
+			t.Fatalf("noise: block at %d is not stored", at)
+		}
+		n := int(c[at+1]) | int(c[at+2])<<8
+		longest = max(longest, n)
+		at += 5 + n
+	}
+	if longest <= maxTokens {
+		t.Errorf("noise: the longest block has %d bytes, want more than %d", longest, maxTokens)
+	}
+	if blocks := len(noise)/(maxBlockBytes-byteSlack-maxSkip) + 1; len(c) > len(noise)+5*blocks {
+		t.Errorf("noise: %d bytes, want at most 5 bytes for each of %d blocks", len(c), blocks)
+	}
+
+	const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+	letters := make([]byte, len(noise))
+	x := uint64(20261129) // starsze bity generatora: młodsze mają krótki okres
+	for i := range letters {
+		x = x*6364136223846793005 + 1442695040888963407
+		letters[i] = alphabet[x>>58]
+	}
+	c = roundTrip(t, "letters", letters)
+	if _, bt := firstBlock(c); bt != 2 || len(c) > len(letters)*77/100 {
+		t.Errorf("letters: first block type %d, %d bytes from %d, want dynamic and at most 77%%", bt, len(c), len(letters))
+	}
+
+	// Bajty, które w bloku występują raz, na każdej pozycji modulo cztery i na samym końcu strumienia: częstości
+	// bloku surowego muszą objąć każdy bajt, inaczej symbol bez kodu zepsułby strumień.
+	for tail := 0; tail < 4; tail++ {
+		rare := append([]byte(nil), letters[:300000+tail]...)
+		for k := 0; k < 50; k++ {
+			rare[20001+k*4999] = byte(128 + k)
+		}
+		copy(rare[len(rare)-3:], []byte{250, 251, 252})
+		roundTrip(t, fmt.Sprintf("rare bytes, tail %d", tail), rare)
+	}
+
+	// Dane ściśliwe po szumie różnej długości: pierwsze dopasowanie kończy blok surowy, a to, co po nim, jest
+	// kompresowane jak zawsze.
+	markup := sample(2, 200000)
+	alone := len(compress(t, markup))
+	for _, n := range []int{4096, 17000, 17408, 17500, 20000, maxBlockBytes - 100, maxBlockBytes + 3000, 300000} {
+		data := append(append([]byte(nil), noise[:n]...), markup...)
+		c := roundTrip(t, fmt.Sprintf("noise %d then markup", n), data)
+		if limit := n + 5*(n/60000+2) + alone*105/100; len(c) > limit {
+			t.Errorf("noise %d then markup: %d bytes, want at most %d", n, len(c), limit)
+		}
+	}
+	// Szum, jego powtórzenie i znowu nowy szum, także z samych liter: dopasowanie w środku bloku surowego
+	// i ponowne wejście w tryb po nim.
+	for _, src := range [][]byte{noise, letters} {
+		data := append([]byte(nil), src[:30000]...)
+		data = append(data, src[10000:30000]...)
+		data = append(data, src[40000:140000]...)
+		data = append(data, src[135000:140000]...)
+		c := roundTrip(t, "noise, repeat, noise", data)
+		// Powtórzenia mają razem 25 000 bajtów. Koder po szumie sprawdza co maxSkip+1 pozycję, więc początek
+		// powtórzenia traci (tak samo jak przed blokami surowymi); większość musi znaleźć.
+		if alone := len(compress(t, src[:30000])) + len(compress(t, src[40000:140000])); len(c) > alone+25000/3 {
+			t.Errorf("noise, repeat, noise: %d bytes against %d without the repeats, the repeats were not found", len(c), alone)
+		}
+	}
+}
+
+// TestSortKeys: porządek rosnący dla każdej długości do rozmiaru alfabetu, także dla danych już uporządkowanych
+// i odwróconych.
+// REQ: ZW-006
+func TestSortKeys(t *testing.T) {
+	x := uint64(1)
+	for n := 0; n <= numLitLen; n++ {
+		for kind := 0; kind < 3; kind++ {
+			a, tmp := make([]uint64, n), make([]uint64, n)
+			for i := range a {
+				switch kind {
+				case 0:
+					x = x*6364136223846793005 + 1442695040888963407
+					a[i] = x>>40<<16 | uint64(i)
+				case 1:
+					a[i] = uint64(i)
+				default:
+					a[i] = uint64(n - i)
+				}
+			}
+			want := append([]uint64(nil), a...)
+			sort.Slice(want, func(i, j int) bool { return want[i] < want[j] })
+			sortKeys(a, tmp)
+			if !slices.Equal(a, want) {
+				t.Fatalf("n=%d kind=%d: not sorted", n, kind)
+			}
+		}
 	}
 }
 
@@ -537,8 +682,29 @@ func FuzzDeflate(f *testing.F) {
 		if moved := displaced(t, long, data, room, int(chunk)+1); !bytes.Equal(moved, whole) {
 			t.Fatal("output depends on the position in the input buffer")
 		}
+		// Dane fuzzera wśród szumu: blok surowy, jego koniec na dopasowaniu i ponowne wejście w tryb, w miejscach
+		// wyznaczonych przez chunk. Szumu musi być tyle, żeby przeskok doszedł do maksimum, więc ten przypadek
+		// jest kilkanaście razy droższy od poprzednich i biegnie dla co czwartej wartości chunk.
+		if chunk%4 != 0 {
+			return
+		}
+		a, b := 17000+int(chunk)%1000, int(chunk)%3000
+		mixed := append(append(append(append([]byte(nil), fuzzNoise[:a]...), data...), fuzzNoise[a:a+b]...), data...)
+		whole = compress(t, mixed)
+		if got := expand(t, whole); !bytes.Equal(got, mixed) {
+			t.Fatal("own decoder gives different data (noise)")
+		}
+		if got := expandStdlib(t, whole); !bytes.Equal(got, mixed) {
+			t.Fatal("compress/flate gives different data (noise)")
+		}
+		if split := compress(t, mixed, int(chunk)+1); !bytes.Equal(split, whole) {
+			t.Fatal("output depends on how the input is split (noise)")
+		}
 	})
 }
+
+// fuzzNoise to szum, w który FuzzDeflate wkłada swoje dane.
+var fuzzNoise = sample(1, 21000)
 
 func BenchmarkDeflate(b *testing.B) {
 	for _, kind := range []int{2, 5, 1, 0} {

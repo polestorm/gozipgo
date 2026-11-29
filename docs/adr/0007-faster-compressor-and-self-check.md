@@ -120,6 +120,38 @@ pozostałe punkty (bajty jako kontrakt, bloki, kody Huffmana, pełne kody) obowi
     jednym porównaniem w `step`. Kolejka większa niż 4 MiB jest oddawana przy następnym wpisie. SHA-256
     odrzucone: wolniejsze, nowy import i nadal suma.
 
+11. **Dane, których nie da się skompresować (decyzja właściciela z 2026-11-29).** Profil zapisu szumu
+    pokazał, że 61% czasu szło na budowę kodów Huffmana dla każdego bloku 16 384 literałów, 15% na pętlę
+    szukania i 9% na kopiowanie. Dwie zmiany:
+    - **szybsza budowa kodów:** symbole są porządkowane przez scalanie kluczy „częstość, numer” zamiast przez
+      wstawianie, a listy algorytmu package-merge zamieniają się wskaźnikami zamiast kopiować. Klucze są
+      różne, więc porządek, a z nim kod, jest ten sam co przedtem: ta część nie zmienia bajtów;
+    - **blok surowy:** gdy przeskok doszedł do `maxSkip`, a blok nie ma dopasowania, dalsze literały nie są
+      dopisywane do listy symboli. Koder nadal sprawdza te same pozycje co przedtem; pierwsze dopasowanie
+      kończy blok surowy i zaczyna zwykły. Na końcu bloku częstości bajtów są liczone z danych (cztery
+      liczniki naraz), kody budowane jak zawsze i postać bloku wybierana tym samym rachunkiem w bitach.
+      Jeśli wygrywa postać z kodami, literały są zapisywane prosto z bufora. Decyzja o postaci jest więc
+      dokładna, bez próbkowania i bez progu „ściśliwości”; jedyna różnica wobec bloku zwykłego to długość:
+      blok surowy sięga limitu bajtów (65 535), nie limitu listy (16 384 symbole).
+    Pomiar (`tools/bench`, Apple M4, go1.26.6, 32 MiB szumu, z samokontrolą / bez): 1162 / 1383 MB/s, było
+    443 / 475; `klauspost/compress` 6851. Pozostałe wiersze bez zmian w granicach szumu pomiaru. Archiwum
+    szumu jest o 7,7 kB mniejsze (mniej nagłówków bloków). Prototyp z 2026-11-28 (poza repozytorium) pokazał
+    też: tekst base64 z danych losowych 582 → 876 MB/s bez samokontroli; dane mieszane (na przemian 100 kB
+    szumu i znaczników) o 1,4% mniejsze; najgorszy znaleziony przypadek (8 KiB szumu i 56 KiB powtarzanego
+    tekstu base64, na przemian) o 2,7% większy, bo dłuższy blok ma jeden kod na więcej danych.
+    **Bajty pisarza się zmieniły** dla danych z długimi odcinkami bez dopasowań: wzorce
+    `internal/deflate/testdata/golden.tsv` (trzy wiersze) i `zipwriter/testdata/golden.tsv` (jeden) zastąpione
+    drugi raz; te same na darwin/arm64 i przy `GOARCH=amd64`.
+    Odrzucony wariant z próbką: po 4096 literałach bez dopasowania ocenić ściśliwość i resztę bloku skopiować.
+    Szybszy na szumie (1530 MB/s bez samokontroli w prototypie), ale wolniejszy na base64 (461) i do 10%
+    większy wynik na danych, które zaczynają się losowo, a dalej są ściśliwe: heurystyka, której trzeba by
+    bronić w walidacji.
+    Nie gonimy `klauspost/compress` dalej: reszta czasu to szukanie dopasowań co 33 pozycje, dokładny rachunek
+    postaci bloku, kopiowanie i CRC-32, a z samokontrolą dochodzi dekodowanie i porównanie każdego bajta.
+    Większy przeskok i szacowanie zamiast rachunku dałyby według oceny 2500–4000 MB/s bez samokontroli kosztem
+    późniejszego znajdowania powtórzeń i kolejnej heurystyki. Kto wie, że dane są już skompresowane, wybiera
+    metodę Stored.
+
 ## Sprawdzone i odrzucone
 
 - Wpis do tablic co drugiej pozycji objętej dopasowaniem: 5% szybciej, archiwum o 3% większe.

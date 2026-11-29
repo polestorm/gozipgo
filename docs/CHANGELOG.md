@@ -19,6 +19,17 @@ empty file. A directory with a non-zero uncompressed size, or with data and the 
 `zip-directory-entry-size` (`docs/adr/0002-directory-reading-rules.md`, point 11). The conformance corpus has
 three archives made by Java.
 
+Faster writing of content that does not compress
+(`docs/adr/0007-faster-compressor-and-self-check.md`, point 11): 1162 MB/s for 32 MiB of random bytes, from
+443 (`docs/comparison.md`). A block in which the compressor has found no repeat and has reached its longest
+skip no longer records its literals one by one: at the end of the block it counts the bytes, chooses the form
+of the block with the same exact calculation as before, and writes the literals straight from its buffer. It
+looks for repeats at the same positions as before. The Huffman codes are built faster, with the same result.
+**The bytes the writer produces changed** for content with long stretches without repeats, because such blocks
+are now longer (up to 65,535 bytes instead of 16,384 literals); archives written by earlier commits stay
+valid, and the recorded checksums of the output (`testdata/golden.tsv`) are replaced again; no release
+contained the writer yet.
+
 Faster reading (`docs/adr/0008-decoder-fast-path.md`): the DEFLATE decoder has a second path through a block
 that runs while it has eight bytes of input and room for the longest match in its window, and checks neither on
 every symbol. It reports no errors: anything but a literal, a match or the end of the block goes back to the

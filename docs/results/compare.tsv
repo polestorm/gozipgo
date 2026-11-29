@@ -1,6 +1,6 @@
 # gozipgo tools/compare
 # date	2026-11-29
-# commit	0ac7852 with uncommitted changes
+# commit	4d3de5b with uncommitted changes
 # machine	darwin/arm64, Apple M4, macOS 27.0.1
 # candidate	gozipgo	this commit
 # candidate	archive/zip	go1.26.6
@@ -493,7 +493,7 @@ written	added	Info-ZIP unzip	reads		7	0	a06c2e4b	true
 written	added	7-Zip	reads		7	0	a06c2e4b	true
 written	added	Python zipfile	reads		7	0	a06c2e4b	true
 written	added	bsdtar (libarchive)	reads		7	0	a06c2e4b	true
-written	added	(archive)	288302 bytes	db65df8540ba30efe2a47af7a6bf7038b944633f0ce0618a2cf983914c471e19	7	0		
+written	added	(archive)	288272 bytes	aeaad9a3e4f8db6875a3f046827acd72fe9a3b410698385964eb00025165da41	7	0		
 written	streamed	gozipgo	reads		6	0	a884a1fd	true
 written	streamed	archive/zip	reads		6	0	a884a1fd	true
 written	streamed	klauspost/compress	reads		6	0	a884a1fd	true
@@ -501,7 +501,7 @@ written	streamed	Info-ZIP unzip	reads		6	0	a884a1fd	true
 written	streamed	7-Zip	reads		6	0	a884a1fd	true
 written	streamed	Python zipfile	reads		6	0	a884a1fd	true
 written	streamed	bsdtar (libarchive)	reads		6	0	a884a1fd	true
-written	streamed	(archive)	310637 bytes	346ab55cad631cf7db0c9ef68663485240969119d1f745aeffc63ce456cfbc2e	6	0		
+written	streamed	(archive)	310607 bytes	41faf38914a47a5388a9c9cf2e49d1bf4b98fb17c2cb8a193a4e272bc79983f7	6	0		
 written	utf8-names	gozipgo	reads		3	0	8b974e57	true
 written	utf8-names	archive/zip	reads		3	0	8b974e57	true
 written	utf8-names	klauspost/compress	reads		3	0	8b974e57	true
@@ -533,7 +533,7 @@ written	raw-copy	Info-ZIP unzip	reads		7	0	a06c2e4b	true
 written	raw-copy	7-Zip	reads		7	0	a06c2e4b	true
 written	raw-copy	Python zipfile	reads		7	0	a06c2e4b	true
 written	raw-copy	bsdtar (libarchive)	reads		7	0	a06c2e4b	true
-written	raw-copy	(archive)	288382 bytes	3f55391999f1f02e901ec287c3b0ad3d8fe39c6b8e142fa257f7bb97459c8c06	7	0		
+written	raw-copy	(archive)	288352 bytes	54f6053b0a7b315a0ddffd5e511a196245fd1ef5e3f59e4c511f65e16d913a59	7	0		
 written	empty	gozipgo	reads		0	0	e3b0c442	true
 written	empty	archive/zip	reads		0	0	e3b0c442	true
 written	empty	klauspost/compress	reads		0	0	e3b0c442	true

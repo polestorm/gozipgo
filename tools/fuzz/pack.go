@@ -302,7 +302,7 @@ printf '%s' "$LIST" | while read -r DIR BIN NAME; do
   STAMP=$(date '+%Y-%m-%d %H:%M')
   LOG="$WORK/logs/$(date +%Y%m%d-%H%M%S)-$NAME.log"
   ( cd "$BASE/tree/$DIR" && "$BASE/bin/$ARCH/$BIN.test" -test.run '^$' -test.fuzz "^$NAME\$" \
-      -test.fuzztime "${PER}m" -test.parallel "$PAR" -test.timeout 0 \
+      -test.fuzztime "${PER}m" -test.fuzzminimizetime 10s -test.parallel "$PAR" -test.timeout 0 \
       -test.fuzzcachedir "$WORK/cache/$NAME" ) > "$LOG" 2>&1
   RC=$?
   END=$(date +%s)
