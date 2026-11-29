@@ -76,3 +76,7 @@ Ta tabela musi być ostatnia w pliku: `tools/fuzz` dopisuje wiersze na jego koń
 | 2026-11-27 12:59 | `1469779` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzReader` (./zipreader) | 2m33s | 1545926 | ok |
 | 2026-11-27 13:01 | `1469779` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzRoundTrip` (./zipwriter) | 2m32s | 173084 | ok |
 | — | `1469779` | Synology StormSyn (DS224+, Celeron J4125, 4 rdzenie) | `FuzzDeflate`, `FuzzInflate`, `FuzzReader`, `FuzzRoundTrip` | zlecone 4 × 375 min (25 h), 3 wątki | — | w toku od 2026-11-27 13:30 (pierwsza w kolejce po powrocie zasilania); koniec około 2026-11-28 14:30; wiersze z wynikiem dopisze `tools/fuzz -import` |
+| 2026-11-29 11:13 | `091ffd8` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzDeflate` (./internal/deflate) | 4m2s | 549404 | ok |
+| 2026-11-29 11:17 | `091ffd8` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzInflate` (./internal/inflate) | 4m1s | 15622413 | ok |
+| 2026-11-29 11:21 | `091ffd8` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzReader` (./zipreader) | 4m3s | 8114253 | ok |
+| 2026-11-29 11:25 | `091ffd8` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzRoundTrip` (./zipwriter) | 4m2s | 3039262 | ok |
