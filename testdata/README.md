@@ -8,9 +8,9 @@
 | `verdicts/fetched.tsv` | werdykt czytnika dla każdego pliku z zestawów pobranych (wzorzec `TestFetchedArchives`) | `go test ./zipreader -run TestFetchedArchives -update` | tak |
 | `<pakiet>/testdata/fuzz/` | wejścia regresji fuzzingu | znaleziska kampanii | tak |
 
-## Korpus zgodności: stan z 2026-11-27
+## Korpus zgodności: stan z 2026-11-29
 
-25 archiwów w `interop/`. Pierwsze 22 (2026-11-26): 20 zbudowanych poleceniem `go -C tools/corpus run . -make` na macOS 27.0.1 (arm64):
+28 archiwów w `interop/`. Pierwsze 22 (2026-11-26): 20 zbudowanych poleceniem `go -C tools/corpus run . -make` na macOS 27.0.1 (arm64):
 Info-ZIP Zip 3.0 w wydaniu Apple (7 wariantów), 7-Zip 26.01 (4), `ditto` (2), Python 3.9.6 `zipfile` (4),
 Go 1.26.6 `archive/zip` (3), oraz dwa dodane przez właściciela (`-add`), z tym samym folderem plików o polskich
 nazwach spakowanym na polskim Windows 11: `windows11-explorer.zip` (Eksplorator, „Kompresuj do pliku ZIP”)
@@ -30,7 +30,15 @@ znakami) oraz `word-docx.docx` (Microsoft Word dla Mac 16.109.3: dokument LibreO
 jako .docx z włączonym usuwaniem informacji osobistych). Wszystkie trzy czytnik przyjmuje ściśle. Metadane
 dokumentów nie zawierają nazwiska ani nazwy użytkownika (pola autora są puste).
 
-**Brakuje** (programu nie ma na maszynie budującej): Java (`jar`). Właściciel dodaje je poleceniem
+Dodane 2026-11-29 (`-make -only java-`), razem 28 archiwów: `java-jar.zip` i `java-jar-stored.zip` (narzędzie
+`jar`) oraz `java-zipoutputstream.zip` (program `javaSource` z `tools/corpus/main.go` na klasie
+`java.util.zip.ZipOutputStream`), wszystkie z Temurin JDK 25.0.5.1 rozpakowanego obok, bez instalacji w systemie
+(`PATH` wskazuje jego `bin`). `jar` dodaje `META-INF/MANIFEST.MF` i pole dodatkowe 0xCAFE przy pierwszym wpisie,
+katalogi zapisuje metodą Stored. `ZipOutputStream` zapisuje każdy wpis, także katalog, metodą Deflate
+z deskryptorem danych: katalog ma rozmiar zero i pusty strumień 2 bajtów. To zmieniło regułę DIR-011
+(ADR 0002 pkt 11, `differences.md`). Wszystkie trzy czytnik przyjmuje ściśle.
+
+Archiwa programów, których nie ma na maszynie budującej, właściciel dodaje poleceniem
 `go -C tools/corpus run . -add PLIK -id ID -program P -version V -system S -command C`.
 Wariant „Go ZIP64” pominięto: `archive/zip` zapisuje ZIP64 tylko dla ponad 65 535 wpisów albo 4 GB, czyli poza
 rozmiarem korpusu; ZIP64 pokrywają `infozip-zip64.zip` i `python-zip64.zip`.

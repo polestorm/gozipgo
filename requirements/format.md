@@ -112,7 +112,8 @@ Czytane w etapie 2. Każde pole jest porównywane z katalogiem centralnym (ENT-0
 | `cdh.extra.malformed` | 4.5.1 | blok pól dodatkowych wychodzący poza ich obszar | `reject zip-extra-field` | 1 |
 | `cdh.comment` | 4.4.18 | komentarz wpisu; z bitem 11 musi być UTF-8, poza tym nieinterpretowany | `expose` | 1 |
 | `cdh.comment.not-utf8` | 4.4.4 (bit 11), dodatek D.2 | komentarz wpisu z bitem 11, który nie jest UTF-8 | `reject zip-comment-encoding` | 1 |
-| `cdh.directory-with-data` | 4.3.8 | wpis katalogu (nazwa zakończona „/”) z niezerowym rozmiarem („MUST NOT include file data”) | `reject zip-directory-entry-size` | 1 |
+| `cdh.directory-with-data` | 4.3.8 | wpis katalogu (nazwa zakończona „/”) z treścią: niezerowy rozmiar po rozpakowaniu albo dane w metodzie Stored („MUST NOT include file data”) | `reject zip-directory-entry-size` | 1 |
+| `cdh.directory-empty-stream` | 4.3.8 | wpis katalogu w metodzie Deflate z rozmiarem zero i strumieniem pustej treści (odstępstwo od 4.3.8, `docs/differences.md`; tak pisze `java.util.zip.ZipOutputStream`) | `accept` | 1 |
 | `cdh.empty-file-with-data` | 4.3.8 | plik o rozmiarze zero z niepustym strumieniem Deflate (odstępstwo od 4.3.8, `docs/differences.md`) | `accept` | 1 |
 
 ## Koniec katalogu ZIP64 (4.3.14) i lokalizator (4.3.15)

@@ -13,6 +13,12 @@ Two new options of the reader, both off by default and reported by `Reader.Relax
 `AllowUnusedZip64` accepts a local header with a ZIP64 extra field of zeros next to real sizes. Strict reading is
 unchanged.
 
+The reader accepts a directory entry stored with the Deflate method as a stream of empty content, the way
+`java.util.zip.ZipOutputStream` writes directories; the stream is checked when the entry is opened, as for an
+empty file. A directory with a non-zero uncompressed size, or with data and the Stored method, is still
+`zip-directory-entry-size` (`docs/adr/0002-directory-reading-rules.md`, point 11). The conformance corpus has
+three archives made by Java.
+
 Faster reading (`docs/adr/0008-decoder-fast-path.md`): the DEFLATE decoder has a second path through a block
 that runs while it has eight bytes of input and room for the longest match in its window, and checks neither on
 every symbol. It reports no errors: anything but a literal, a match or the end of the block goes back to the

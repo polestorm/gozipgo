@@ -199,8 +199,10 @@ func (r *Reader) readDirectory(dir directory, opts Options) error {
 		if e.Flags&format.FlagUTF8 != 0 && !utf8.Valid(comment) {
 			return entryError(CodeCommentEncoding, i, name, at, "the comment of an entry with the UTF-8 flag is not UTF-8")
 		}
-		if e.IsDir && (e.UncompressedSize != 0 || e.CompressedSize != 0) {
-			return entryError(CodeDirectoryEntrySize, i, name, at, "a directory entry with a non-zero size")
+		// Katalog nie ma treści (DIR-011). Dane skompresowane wolno mu mieć tylko w metodzie Deflate, jako strumień
+		// pustej treści: tak zapisuje katalogi java.util.zip.ZipOutputStream. Strumień sprawdza Open, jak dla pliku.
+		if e.IsDir && (e.UncompressedSize != 0 || (e.CompressedSize != 0 && e.Method != format.MethodDeflate)) {
+			return entryError(CodeDirectoryEntrySize, i, name, at, "a directory entry with content")
 		}
 		switch {
 		case e.Flags&(format.FlagEncrypted|format.FlagStrongEncryption) != 0 || x.encryption:

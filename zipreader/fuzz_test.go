@@ -133,7 +133,7 @@ func FuzzReader(f *testing.F) {
 			for i, e := range r.Entries() {
 				n := e.Name
 				if e.Index != i || n == "" || !utf8.ValidString(n) || strings.ContainsAny(n, "\\\x00") || n[0] == '/' ||
-					e.IsDir != strings.HasSuffix(n, "/") || e.IsDir && (e.UncompressedSize != 0 || e.CompressedSize != 0) {
+					e.IsDir != strings.HasSuffix(n, "/") || e.IsDir && (e.UncompressedSize != 0 || e.CompressedSize != 0 && e.Method != format.MethodDeflate) {
 					t.Fatalf("accepted entry %d breaks the rules: %+v", i, e)
 				}
 				for _, seg := range strings.Split(strings.TrimSuffix(n, "/"), "/") {

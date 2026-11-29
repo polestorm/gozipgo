@@ -463,6 +463,33 @@ func TestDirectoryEntries(t *testing.T) {
 	if e != nil && (e.Entry != 1 || e.Name != "d/") {
 		t.Errorf("directory with data reported as entry %d %q", e.Entry, e.Name)
 	}
+	// Katalog w metodzie Deflate: strumień pustej treści jest przyjęty i sprawdzony przy otwarciu
+	// (tak pisze java.util.zip.ZipOutputStream); treść albo dane w metodzie Stored nie.
+	deflated := func(data string) *testkit.Archive {
+		return testkit.Zip(testkit.File{Name: "d/", Method: format.MethodDeflate, Data: []byte(data)})
+	}
+	open := func(a *testkit.Archive) ([]byte, error) {
+		data := a.Bytes()
+		whole, err := New(bytes.NewReader(data), int64(len(data)), Options{})
+		if err != nil {
+			return nil, err
+		}
+		return readEntry(whole, whole.Entries()[0])
+	}
+	if body, err := open(deflated("")); err != nil || len(body) != 0 {
+		t.Errorf("directory as an empty stream: %d bytes, %v", len(body), err)
+	}
+	wantCode(t, "deflated directory with content", deflated("x").Bytes(), Options{}, CodeDirectoryEntrySize)
+	lying := deflated("x")
+	lying.Central[0].UncompressedSize, lying.Members[0].Header.UncompressedSize = 0, 0
+	if _, err := open(lying); err == nil {
+		t.Error("directory hiding content: read without an error")
+	} else {
+		t.Logf("directory hiding content: %v", err)
+	}
+	stored := testkit.Zip(testkit.File{Name: "d/"})
+	stored.Central[0].CompressedSize = 2
+	wantCode(t, "stored directory with data", stored.Bytes(), Options{}, CodeDirectoryEntrySize)
 }
 
 // TestNames: reguły nazw i kolejność ich sprawdzania.

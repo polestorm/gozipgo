@@ -1460,6 +1460,325 @@
       }
     },
     {
+      "id": "java-jar",
+      "file": "java-jar.zip",
+      "program": "Java jar",
+      "version": "OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)",
+      "system": "macOS 27.0.1 arm64",
+      "command": "TZ=UTC LC_ALL=en_US.UTF-8 jar --create --file java-jar.zip .",
+      "made": "2026-11-28",
+      "sha256": "a9391da9a7039eaa0e83a60e867274cf72b8d433a62c07288f9176c55d006faf",
+      "size": 6575,
+      "entries": [
+        {
+          "name": "META-INF/",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 0,
+          "crc32": "00000000",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "META-INF/MANIFEST.MF",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 66,
+          "crc32": "8df25577",
+          "sha256": "b2cf9a7f2c47c219e6e1214f70b16349884be0541aa6c3d088ee24fed76a5b0f"
+        },
+        {
+          "name": "data.bin",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 4096,
+          "crc32": "65bce193",
+          "sha256": "cf30f7c910993c0d40506f95fa818645a86ca3fe1cecaa0a187f2f3cedb579e0"
+        },
+        {
+          "name": "empty.txt",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 0,
+          "crc32": "00000000",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "emptydir/",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 0,
+          "crc32": "00000000",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "hello.txt",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 16,
+          "crc32": "4ddb9988",
+          "sha256": "34fcf1829466cb9f554631bf9590bb8ff03a69720355ac5cf40e6904f165d4a7"
+        },
+        {
+          "name": "lorem.txt",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 10538,
+          "crc32": "0ef08a9d",
+          "sha256": "63936751b5e264f7d81cea05d8506d1266e594b3f526225b6ecc2d57efc82aba"
+        },
+        {
+          "name": "sub/",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 0,
+          "crc32": "00000000",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "sub/deep/",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 0,
+          "crc32": "00000000",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "sub/deep/leaf.txt",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 24,
+          "crc32": "70dfafd2",
+          "sha256": "d35fd3b39259bed85bb471ca7e0d85349eb48855da4fc46f5d28497069290f59"
+        },
+        {
+          "name": "sub/inner.txt",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 26,
+          "crc32": "df22ab0d",
+          "sha256": "d04e976dc6f858094dce5ee123454a25505896dcaec0c92c3cab79c7839283fb"
+        },
+        {
+          "name": "with space.txt",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 21,
+          "crc32": "a52cebdd",
+          "sha256": "a90f72a1f7c2c7feeca5dbc15e70c76cfbabfe62b37b1f0676c5748e19ba6828"
+        },
+        {
+          "name": "zażółć gęślą jaźń.txt",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 28,
+          "crc32": "30839c45",
+          "sha256": "443b48687f4f6a1f0c3e5e9c977cdd5a0fe4db52620ed5ed6c96d0c134c4a798"
+        }
+      ]
+    },
+    {
+      "id": "java-jar-stored",
+      "file": "java-jar-stored.zip",
+      "program": "Java jar",
+      "version": "OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)",
+      "system": "macOS 27.0.1 arm64",
+      "command": "TZ=UTC LC_ALL=en_US.UTF-8 jar --create --no-compress --file java-jar-stored.zip .",
+      "made": "2026-11-28",
+      "sha256": "100a7e96430d57f06c67469383e755eebc56e78bfc811f43bf05261f8d737e70",
+      "size": 16153,
+      "entries": [
+        {
+          "name": "META-INF/",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 0,
+          "crc32": "00000000",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "META-INF/MANIFEST.MF",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 66,
+          "crc32": "8df25577",
+          "sha256": "b2cf9a7f2c47c219e6e1214f70b16349884be0541aa6c3d088ee24fed76a5b0f"
+        },
+        {
+          "name": "data.bin",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 4096,
+          "crc32": "65bce193",
+          "sha256": "cf30f7c910993c0d40506f95fa818645a86ca3fe1cecaa0a187f2f3cedb579e0"
+        },
+        {
+          "name": "empty.txt",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 0,
+          "crc32": "00000000",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "emptydir/",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 0,
+          "crc32": "00000000",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "hello.txt",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 16,
+          "crc32": "4ddb9988",
+          "sha256": "34fcf1829466cb9f554631bf9590bb8ff03a69720355ac5cf40e6904f165d4a7"
+        },
+        {
+          "name": "lorem.txt",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 10538,
+          "crc32": "0ef08a9d",
+          "sha256": "63936751b5e264f7d81cea05d8506d1266e594b3f526225b6ecc2d57efc82aba"
+        },
+        {
+          "name": "sub/",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 0,
+          "crc32": "00000000",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "sub/deep/",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 0,
+          "crc32": "00000000",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "sub/deep/leaf.txt",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 24,
+          "crc32": "70dfafd2",
+          "sha256": "d35fd3b39259bed85bb471ca7e0d85349eb48855da4fc46f5d28497069290f59"
+        },
+        {
+          "name": "sub/inner.txt",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 26,
+          "crc32": "df22ab0d",
+          "sha256": "d04e976dc6f858094dce5ee123454a25505896dcaec0c92c3cab79c7839283fb"
+        },
+        {
+          "name": "with space.txt",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 21,
+          "crc32": "a52cebdd",
+          "sha256": "a90f72a1f7c2c7feeca5dbc15e70c76cfbabfe62b37b1f0676c5748e19ba6828"
+        },
+        {
+          "name": "zażółć gęślą jaźń.txt",
+          "utf8_flag": true,
+          "method": 0,
+          "size": 28,
+          "crc32": "30839c45",
+          "sha256": "443b48687f4f6a1f0c3e5e9c977cdd5a0fe4db52620ed5ed6c96d0c134c4a798"
+        }
+      ]
+    },
+    {
+      "id": "java-zipoutputstream",
+      "file": "java-zipoutputstream.zip",
+      "program": "Java java.util.zip",
+      "version": "OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)",
+      "system": "macOS 27.0.1 arm64",
+      "command": "TZ=UTC LC_ALL=en_US.UTF-8 d=$(mktemp -d) && printf '%s' \"$JAVA_SOURCE\" > \"$d/MakeZip.java\" && java \"$d/MakeZip.java\" java-zipoutputstream.zip && rm -r \"$d\"   # the source is javaSource in tools/corpus/main.go",
+      "made": "2026-11-28",
+      "sha256": "95a5c86417282eac9df421abcffd52a5b0a097581d965755c5ef372fdcba4093",
+      "size": 6131,
+      "entries": [
+        {
+          "name": "data.bin",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 4096,
+          "crc32": "65bce193",
+          "sha256": "cf30f7c910993c0d40506f95fa818645a86ca3fe1cecaa0a187f2f3cedb579e0"
+        },
+        {
+          "name": "empty.txt",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 0,
+          "crc32": "00000000",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "emptydir/",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 0,
+          "crc32": "00000000",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "hello.txt",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 16,
+          "crc32": "4ddb9988",
+          "sha256": "34fcf1829466cb9f554631bf9590bb8ff03a69720355ac5cf40e6904f165d4a7"
+        },
+        {
+          "name": "lorem.txt",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 10538,
+          "crc32": "0ef08a9d",
+          "sha256": "63936751b5e264f7d81cea05d8506d1266e594b3f526225b6ecc2d57efc82aba"
+        },
+        {
+          "name": "sub/deep/leaf.txt",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 24,
+          "crc32": "70dfafd2",
+          "sha256": "d35fd3b39259bed85bb471ca7e0d85349eb48855da4fc46f5d28497069290f59"
+        },
+        {
+          "name": "sub/inner.txt",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 26,
+          "crc32": "df22ab0d",
+          "sha256": "d04e976dc6f858094dce5ee123454a25505896dcaec0c92c3cab79c7839283fb"
+        },
+        {
+          "name": "with space.txt",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 21,
+          "crc32": "a52cebdd",
+          "sha256": "a90f72a1f7c2c7feeca5dbc15e70c76cfbabfe62b37b1f0676c5748e19ba6828"
+        },
+        {
+          "name": "zażółć gęślą jaźń.txt",
+          "utf8_flag": true,
+          "method": 8,
+          "size": 28,
+          "crc32": "30839c45",
+          "sha256": "443b48687f4f6a1f0c3e5e9c977cdd5a0fe4db52620ed5ed6c96d0c134c4a798"
+        }
+      ]
+    },
+    {
       "id": "libreoffice-docx",
       "file": "libreoffice-docx.docx",
       "program": "LibreOffice",

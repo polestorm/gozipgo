@@ -204,6 +204,46 @@ with zipfile.ZipFile(target, 'w', comp) as z:
 raw.close()
 `
 
+// javaSource buduje archiwum klasą java.util.zip.ZipOutputStream: zapis strumieniowy, czyli z deskryptorem
+// danych po każdym pliku. Uruchamiane jako program z jednego pliku źródłowego (java MakeZip.java).
+const javaSource = `
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+import java.util.stream.*;
+import java.util.zip.*;
+
+public class MakeZip {
+    public static void main(String[] args) throws IOException {
+        Path root = Paths.get(".");
+        List<String> names = new ArrayList<>();
+        try (Stream<Path> walk = Files.walk(root)) {
+            for (Path p : (Iterable<Path>) walk::iterator) {
+                if (p.equals(root)) continue;
+                String n = root.relativize(p).toString().replace(File.separatorChar, '/');
+                if (Files.isDirectory(p)) {
+                    try (Stream<Path> inside = Files.list(p)) {
+                        if (inside.findAny().isEmpty()) names.add(n + "/");
+                    }
+                } else {
+                    names.add(n);
+                }
+            }
+        }
+        Collections.sort(names);
+        try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(args[0]))) {
+            for (String n : names) {
+                ZipEntry e = new ZipEntry(n);
+                e.setTime(Files.getLastModifiedTime(root.resolve(n)).toMillis());
+                z.putNextEntry(e);
+                if (!n.endsWith("/")) z.write(Files.readAllBytes(root.resolve(n)));
+                z.closeEntry();
+            }
+        }
+    }
+}
+`
+
 func recipes() []recipe {
 	zipV := commandVersion(1, "zip", "-v")
 	sevenV := commandVersion(0, "7zz", "i")
@@ -213,6 +253,7 @@ func recipes() []recipe {
 	}
 	pyV := commandVersion(0, "python3", "-V")
 	goV := func() (string, error) { return runtime.Version(), nil }
+	javaV := commandVersion(1, "java", "-version")
 	py := func(mode string) string {
 		return "python3 -I -c \"$PYTHON_SCRIPT\" " + mode + " \"$OUT\"   # the script is pythonScript in tools/corpus/main.go"
 	}
@@ -235,6 +276,10 @@ func recipes() []recipe {
 		{id: "python-deflated", program: "Python zipfile", version: pyV, command: py("deflated")},
 		{id: "python-stream", program: "Python zipfile", version: pyV, command: py("stream")},
 		{id: "python-zip64", program: "Python zipfile", version: pyV, command: py("zip64")},
+		{id: "java-jar", program: "Java jar", version: javaV, command: `jar --create --file "$OUT" .`},
+		{id: "java-jar-stored", program: "Java jar", version: javaV, command: `jar --create --no-compress --file "$OUT" .`},
+		{id: "java-zipoutputstream", program: "Java java.util.zip", version: javaV,
+			command: `d=$(mktemp -d) && printf '%s' "$JAVA_SOURCE" > "$d/MakeZip.java" && java "$d/MakeZip.java" "$OUT" && rm -r "$d"   # the source is javaSource in tools/corpus/main.go`},
 		{id: "go-deflate", program: "Go archive/zip", version: goV, inproc: goArchive(zip.Deflate, false)},
 		{id: "go-stored", program: "Go archive/zip", version: goV, inproc: goArchive(zip.Store, false)},
 		{id: "go-raw", program: "Go archive/zip", version: goV, inproc: goArchive(zip.Store, true)},
@@ -391,6 +436,7 @@ func put(m *Manifest, a Archive) {
 func run() error {
 	dir := flag.String("dir", filepath.Join("..", "..", "testdata", "interop"), "directory of the corpus")
 	doMake := flag.Bool("make", false, "make the archives this machine can make and rewrite the manifest")
+	only := flag.String("only", "", "with -make: make only the archives whose identifier starts with this, keep the rest")
 	doCheck := flag.Bool("check", false, "verify the archives against the manifest")
 	add := flag.String("add", "", "add an archive made elsewhere")
 	id := flag.String("id", "", "with -add: identifier of the archive")
@@ -460,6 +506,9 @@ func run() error {
 			return err
 		}
 		for _, rc := range recipes() {
+			if !strings.HasPrefix(rc.id, *only) {
+				continue
+			}
 			ver, err := rc.version()
 			if err != nil || (rc.xattr && !xattrOK) {
 				fmt.Printf("skipped %-20s %s is not available here\n", rc.id, rc.program)
@@ -483,7 +532,7 @@ func run() error {
 			} else {
 				c := exec.Command("sh", "-c", rc.command)
 				c.Dir = src
-				c.Env = append(os.Environ(), "OUT="+out, "TZ=UTC", "LC_ALL=en_US.UTF-8", "PYTHON_SCRIPT="+pythonScript)
+				c.Env = append(os.Environ(), "OUT="+out, "TZ=UTC", "LC_ALL=en_US.UTF-8", "PYTHON_SCRIPT="+pythonScript, "JAVA_SOURCE="+javaSource)
 				if b, err := c.CombinedOutput(); err != nil {
 					return fmt.Errorf("%s: %v\n%s", rc.id, err, b)
 				}

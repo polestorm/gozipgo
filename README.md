@@ -12,7 +12,7 @@ standard library and the `zip` package of [klauspost/compress](https://github.co
 | | gozipgo | `archive/zip` (Go 1.26.6) | klauspost/compress 1.20.5 |
 |---|:---:|:---:|:---:|
 | Hostile archives refused, of 40[^hostile] | 40 🥇 | 16 | 16 |
-| Archives of real programs read with the recorded content, of 25[^conf] | 15 strict, 25 with named options | 25 🥇 | 25 🥇 |
+| Archives of real programs read with the recorded content, of 28[^conf] | 18 strict, 28 with named options | 28 🥇 | 28 🥇 |
 | Its own archives read back by five other programs, of 7[^written] | 7 | not measured | not measured |
 | Dependencies outside the standard library | 0 🥇 | 0 🥇 | 0 🥇 |
 | Added to a program[^size] | 203 kB 🥇 | 407 kB | 541 kB |
@@ -48,7 +48,7 @@ it: [How the comparison was measured](#how-the-comparison-was-measured), in full
     directory, names that climb out of the target. "Refused" means the library returned an error instead of
     content. gozipgo refuses each with the code the corpus names. Every archive and what six other readers do
     with it: [docs/comparison.md](docs/comparison.md).
-[^conf]: Archives made by Info-ZIP, 7-Zip, Windows Explorer, macOS `ditto`, Python, Go, LibreOffice and Word.
+[^conf]: Archives made by Info-ZIP, 7-Zip, Windows Explorer, macOS `ditto`, Python, Java, Go, LibreOffice and Word.
     The ten that gozipgo does not read in its default, strict mode store names outside ASCII without the UTF-8
     flag, so the archive does not say which encoding the name is in. gozipgo refuses to guess; the caller names
     the encoding with an option, and the result reports that the option was used. In strict mode gozipgo reads
@@ -168,7 +168,7 @@ and the row is not a ranking: an extraction program has defences of its own, suc
 
 | | gozipgo | 7-Zip 26.01 | Python 3.9 `zipfile` | Info-ZIP UnZip 6.00 (Apple) | bsdtar 3.5.3 |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Archives of real programs read with the recorded content, of 25 | 15 strict, 25 with options | 25 | 25 | 21[^apple] | 24[^apple] |
+| Archives of real programs read with the recorded content, of 28 | 18 strict, 28 with options | 28 | 28 | 21[^apple] | 27[^apple] |
 | Hostile archives read, of 40 | 0 | 19 | 25 | 22 | 20 |
 | Archives written by gozipgo read back, of 7 | 7 | 7 | 7 | 6[^apple] | 7 |
 
@@ -186,7 +186,7 @@ refuses the file. This case was found by gozipgo's own fuzzer and fixed in v0.1.
 Version 0.1.1 has the reader; the writer and the compressor are on the main branch and will be in 0.2.0, after a
 24-hour fuzzing campaign that is running. The API may still change before 1.0. Requires Go 1.26 or newer.
 
-- Format inventory: 219 of 219 records, fields, flag bits and methods of the specification have a verdict
+- Format inventory: 220 of 220 records, fields, flag bits and methods of the specification have a verdict
   (handled, or refused with a named code) and an archive that shows it.
 - Requirements: 87 of 87 have a test; the public API and the strict verdict for 568 public test archives are
   pinned, so neither changes without a recorded decision.
@@ -195,16 +195,16 @@ Version 0.1.1 has the reader; the writer and the compressor are on the main bran
 - First consumer: a DOCX reader of the same family reads its corpus of 3,126 Word documents through gozipgo with
   no change to gozipgo: 3,094 in strict mode, 3,098 with the two options for habits of real writers; the
   remaining 28 are encrypted or damaged files.
-- Not yet done: the 24-hour fuzzing campaign on the release candidate, and an archive made by Java in the corpus.
+- Not yet done: the 24-hour fuzzing campaign on the release candidate.
 
 ## The test corpus
 
 Every archive used in a table can be obtained by anyone:
 
-- **Archives of real programs** (25): small archives with invented content, in
+- **Archives of real programs** (28): small archives with invented content, in
   [`testdata/interop`](testdata/interop/), with a manifest that records the program, its version, the system, the
   command, and the SHA-256 of the archive and of every entry. Made by Info-ZIP Zip (7 variants), 7-Zip (5), macOS
-  `ditto` (2), Python `zipfile` (4), Go `archive/zip` (3), Windows 11 Explorer, LibreOffice (2) and Microsoft Word.
+  `ditto` (2), Python `zipfile` (4), Java (3), Go `archive/zip` (3), Windows 11 Explorer, LibreOffice (2) and Microsoft Word.
 - **Hostile archives** (40, in 14 families): not stored. A test of the repository builds them record by record,
   the same bytes on every system; the repository keeps the recipe, the expected error code and the SHA-256 of each
   ([`testdata/hostile.json`](testdata/hostile.json)). One command writes them to a directory, for use with any

@@ -75,6 +75,11 @@ korpus zgodności pokazały coś innego niż szkic.
     inaczej `zip-directory-entry-size`. Dla plików o rozmiarze zero ta sama reguła 4.3.8 **nie** jest egzekwowana:
     Python i Go zapisują pusty plik metodą Deflate jako strumień 2 albo 5 bajtów (`differences.md`); treść
     sprawdzi `Open`.
+    **Zmiana z 2026-11-29 (decyzja właściciela):** katalogowi wolno mieć dane skompresowane w metodzie Deflate,
+    gdy rozmiar po rozpakowaniu jest zerem. Powód: `java.util.zip.ZipOutputStream` zapisuje katalog domyślną
+    metodą jako pusty strumień 2 bajtów (`java-zipoutputstream.zip` w korpusie), a wszystkie zmierzone programy
+    takie archiwum czytają. Reguła jest ta sama co dla pustego pliku: strumień sprawdza `Open`. Katalog
+    z niezerowym rozmiarem po rozpakowaniu albo z danymi w metodzie Stored nadal daje `zip-directory-entry-size`.
 12. **Limity etapu 1 (pytanie 9, część):** 65 536 wpisów, katalog 64 MiB, nazwa 4 096 bajtów; komentarz i pola
     dodatkowe mają limity z wartością domyślną równą maksimum formatu (65 535), czyli do zaciśnięcia przez
     wywołującego. Wartości potwierdza pomiar w etapie 2 razem z limitami treści.

@@ -12,7 +12,7 @@ go -C tools/bench run . -root ../..       # speed, memory, sizes; raw: docs/resu
 ## Behaviour
 
 <!-- compare:begin -->
-Measured on 2026-11-27 at commit `2aa8721` on darwin/arm64, Apple M4, macOS 27.0.1. Readers:
+Measured on 2026-11-29 at commit `0ac7852 with uncommitted changes` on darwin/arm64, Apple M4, macOS 27.0.1. Readers:
 
 - gozipgo: this commit
 - archive/zip: go1.26.6
@@ -24,7 +24,7 @@ Measured on 2026-11-27 at commit `2aa8721` on darwin/arm64, Apple M4, macOS 27.0
 
 ### Conformance corpus
 
-25 archives made by real programs (`testdata/interop`). "same" means the reader gives exactly the files
+28 archives made by real programs (`testdata/interop`). "same" means the reader gives exactly the files
 the manifest records (SHA-256 of every file; for readers that list names, the names too, where the archive stores
 them as UTF-8 or ASCII).
 
@@ -44,6 +44,9 @@ them as UTF-8 or ASCII).
 | `infozip-stored.zip` | same with `UnflaggedNames=UTF8` | same | same | same | same | same | same |
 | `infozip-stream.zip` | same with `UnflaggedNames=UTF8` | same | same | same | same | same | same |
 | `infozip-zip64.zip` | same with `UnflaggedNames=UTF8` | same | same | same | same | same | same |
+| `java-jar.zip` | same | same | same | rejects: exit status 50, 8 files written | same | same | same |
+| `java-jar-stored.zip` | same | same | same | rejects: exit status 50, 8 files written | same | same | same |
+| `java-zipoutputstream.zip` | same | same | same | rejects: exit status 50, 7 files written | same | same | same |
 | `libreoffice-docx.docx` | same | same | same | same | same | same | same |
 | `libreoffice-odt.odt` | same | same | same | same | same | same | same |
 | `macos-ditto.zip` | same with `UnflaggedNames=UTF8` | same | same | same | same | same | same |
@@ -55,7 +58,7 @@ them as UTF-8 or ASCII).
 | `windows11-7zip.zip` | same with `UnflaggedNames=CodePage:CP852` | same | same | rejects: exit status 50, 1 files written | same | same | same |
 | `windows11-explorer.zip` | same | same | same | same | same | same | same |
 | `word-docx.docx` | same | same | same | same | same | same | same |
-| **same** | **25 / 25** | **25 / 25** | **25 / 25** | **21 / 25** | **25 / 25** | **25 / 25** | **24 / 25** |
+| **same** | **28 / 28** | **28 / 28** | **28 / 28** | **21 / 28** | **28 / 28** | **28 / 28** | **27 / 28** |
 
 ### Hostile corpus
 

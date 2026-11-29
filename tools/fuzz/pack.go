@@ -34,6 +34,10 @@ import (
 // korpusu wrogiego i zestawy pobrane przez tools/fetch. Czego nie ma w kopii roboczej, tego paczka nie zawiera.
 var dataDirs = []string{"testdata/interop", "testdata/hostile.json", "testdata/fetched"}
 
+// sourceFiles to pliki źródłowe, które fuzzery czytają z dysku: FuzzReader bierze z errors.go zbiór znanych kodów
+// błędów. Bez nich fuzzer kończy pracę w zerowej sekundzie, więc trafiają do paczki zawsze.
+var sourceFiles = []string{"zipreader/errors.go"}
+
 // binName to nazwa binarki testów pakietu w paczce: ścieżka pakietu z myślnikami, żeby dwa pakiety o tej samej
 // ostatniej składowej (np. internal/inflate i inflate) nie nadpisały się nawzajem.
 func binName(pkg string) string {
@@ -101,6 +105,11 @@ func pack(root, dir string, fuzzers []fuzzer, targets []string, withData bool) e
 			}
 		}
 	}
+	for _, f := range sourceFiles {
+		if err := copyTree(filepath.Join(root, filepath.FromSlash(f)), filepath.Join(tree, filepath.FromSlash(f))); err != nil {
+			return err
+		}
+	}
 	if withData {
 		for _, d := range dataDirs {
 			src := filepath.Join(root, filepath.FromSlash(d))
@@ -113,6 +122,9 @@ func pack(root, dir string, fuzzers []fuzzer, targets []string, withData bool) e
 			}
 		}
 	}
+	if err := rehearse(root, tree, order, fuzzers); err != nil {
+		return err
+	}
 	if err := os.WriteFile(filepath.Join(dir, "run.sh"), []byte(runScript(commit, fuzzers)), 0o755); err != nil {
 		return err
 	}
@@ -121,6 +133,37 @@ func pack(root, dir string, fuzzers []fuzzer, targets []string, withData bool) e
 		return err
 	}
 	fmt.Printf("package: %s (commit %s)\narchive: %s\nserver directory: ~/fuzz/gozipgo/%s/\n", dir, commit, archive, commit)
+	return nil
+}
+
+// rehearse uruchamia każdy fuzzer na samych wejściach startowych (bez -fuzz), binarką tej maszyny, w katalogu
+// paczki, czyli tak, jak uruchomi go serwer. Paczka, w której brakuje pliku czytanego przez fuzzer, nie powstaje:
+// inaczej brak wyszedłby dopiero po godzinach w kolejce.
+func rehearse(root, tree string, order []string, fuzzers []fuzzer) error {
+	tmp, err := os.MkdirTemp("", "gozipgo-rehearse-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmp)
+	for _, p := range order {
+		bin := filepath.Join(tmp, binName(p)+".test")
+		cmd := exec.Command("go", "test", "-c", "-o", bin, p)
+		cmd.Dir = root
+		if b, err := cmd.CombinedOutput(); err != nil {
+			return fmt.Errorf("go test -c %s: %v\n%s", p, err, b)
+		}
+		for _, f := range fuzzers {
+			if f.pkg != p {
+				continue
+			}
+			run := exec.Command(bin, "-test.run", "^"+f.name+"$")
+			run.Dir = filepath.Join(tree, filepath.FromSlash(strings.TrimPrefix(p, "./")))
+			if b, err := run.CombinedOutput(); err != nil {
+				return fmt.Errorf("%s does not run on its seeds inside the package: %v\n%s", f.name, err, b)
+			}
+			fmt.Printf("rehearsed %s\n", f.name)
+		}
+	}
 	return nil
 }
 
@@ -222,7 +265,7 @@ func runScript(commit string, fuzzers []fuzzer) string {
 	return `#!/bin/sh
 # Kampania fuzzingu gozipgo bez narzędzi Go (docs/fuzzing.md). Commit: ` + commit + `
 #
-# Użycie: ./run.sh [MINUTY_ŁĄCZNIE] [WORKERY]   (domyślnie 1425 min = 23 h 45 min, workery: liczba CPU - 1, najwyżej 4)
+# Użycie: ./run.sh [MINUTY_ŁĄCZNIE] [WORKERY]   (domyślnie 1500 min = 25 h, czyli ponad 24 h wymagane przez K5, workery: liczba CPU - 1, najwyżej 4)
 #         przez wspólną kolejkę serwera: ~/fuzz/queue.sh ~/fuzz/gozipgo/` + commit + `   (jedna kampania naraz, nice 19)
 #         WORK=/volume1/fuzz/work ./run.sh 480 2
 #
@@ -234,7 +277,7 @@ set -u
 COMMIT=` + commit + `
 BASE=$(cd "$(dirname "$0")" && pwd)
 WORK=${WORK:-$BASE/work}
-TOTAL=${1:-1425}
+TOTAL=${1:-1500}
 CPUS=$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)
 PAR=${2:-$((CPUS > 1 ? CPUS - 1 : 1))}
 if [ "$PAR" -gt 4 ]; then PAR=4; fi

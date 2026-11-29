@@ -19,7 +19,7 @@ const (
 	CodeDirectoryTruncated     = "zip-directory-truncated"      // a central directory header runs past the end of the directory
 	CodeDirectorySignature     = "zip-directory-signature"      // something other than a central directory header in the directory
 	CodeExtraField             = "zip-extra-field"              // the extra field is not a sequence of (id, size, data) blocks
-	CodeDirectoryEntrySize     = "zip-directory-entry-size"     // an entry whose name ends with "/" has a non-zero size
+	CodeDirectoryEntrySize     = "zip-directory-entry-size"     // an entry whose name ends with "/" has content
 	CodeCommentEncoding        = "zip-comment-encoding"         // the comment of an entry with the UTF-8 flag is not UTF-8
 	CodeZip64Inconsistent      = "zip64-inconsistent"           // ZIP64 records missing, misplaced or contradicting the 32-bit ones
 	CodeLocalHeaderMismatch    = "zip-local-header-mismatch"    // no local header where the directory says, or one that contradicts it

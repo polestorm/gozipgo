@@ -176,12 +176,17 @@ func inventoryCases() map[string]inventoryCase {
 	}))
 	c["cdh.directory-with-data"] = inventoryCase{archives: [][]byte{
 		testkit.Zip(testkit.File{Name: "d/", Data: []byte("x")}).Bytes(),
-		func() []byte { // rozmiar po rozpakowaniu zero, ale dane skompresowane są
+		func() []byte { // rozmiar po rozpakowaniu zero, ale dane są, a metoda to Stored
 			a := testkit.Zip(testkit.File{Name: "d/"})
 			a.Central[0].CompressedSize = 2
 			return a.Bytes()
 		}(),
+		testkit.Zip(testkit.File{Name: "d/", Method: format.MethodDeflate, Data: []byte("x")}).Bytes(),
 	}}
+	c["cdh.directory-empty-stream"] = inventoryCase{
+		archives: [][]byte{testkit.Zip(testkit.File{Name: "d/", Method: format.MethodDeflate}).Bytes()},
+		check:    entryCheck(func(e Entry) bool { return e.IsDir && e.UncompressedSize == 0 && e.CompressedSize == 5 }),
+	}
 	c["cdh.empty-file-with-data"] = inventoryCase{
 		archives: [][]byte{testkit.Zip(testkit.File{Name: "e", Method: format.MethodDeflate}).Bytes()},
 		check:    entryCheck(func(e Entry) bool { return e.UncompressedSize == 0 && e.CompressedSize == 5 }),
