@@ -68,6 +68,9 @@ kolumnę „Stan” w `docs/roadmap.md`.
   na prośbę właściciela.
 
 Zasady:
+- **reguły wspólne rodziny go*go** są w globalnym `~/.claude/CLAUDE.md` (sekcja „Układ repozytoriów go*go”
+  oraz sekcje o atrybucji commitów, tagach, języku kodu, porównaniach i fuzzingu) i nie są tu powtarzane; ten
+  plik podaje tylko to, co własne dla projektu, oraz odstępstwa, które mają pierwszeństwo;
 - **czysty rodowód** (`docs/provenance.md`): piszemy z APPNOTE.TXT (PKWARE), ISO/IEC 21320-1 i RFC 1951. Nie czytaj,
   nie kopiuj i nie przenoś kodu innych implementacji ZIP i DEFLATE: **także `archive/zip` i `compress/flate`
   z biblioteki standardowej Go** (inaczej niż w pozostałych projektach rodziny: tu biblioteka standardowa jest
@@ -89,20 +92,9 @@ Zasady:
 - **limity liczone na danych rzeczywistych**, nie na polach nagłówków, które pisze atakujący;
 - **powtarzalność**: żadnej iteracji po mapie w drodze do wyniku, żadnego czasu, strefy czasowej ani losowości;
   pisarz daje te same bajty na każdym systemie i w każdej wersji Go;
-- **porównania z innymi** (`archive/zip`, Info-ZIP, 7-Zip, Python i każdy inny kandydat): wsad publiczny albo
-  generowany deterministycznie, narzędzie pomiaru w repozytorium, metoda w `docs/methodology.md`, surowy wynik
-  w `docs/results/`; liczba bez odsyłacza nie trafia do README;
-- **fuzzing** (`docs/fuzzing.md`): kampanie na Synology przez wspólną kolejkę, na Macu najwyżej w nocy na zasilaniu;
-  lokalnie tylko krótki przebieg sprawdzający poprawkę (≤ 2 min, `-parallel 2`). W poleceniach dla podagentów
-  przekazuj tę regułę wprost;
+- **porównania z innymi** (`archive/zip`, Info-ZIP, 7-Zip, Python i każdy inny kandydat): metoda
+  w `docs/methodology.md`, surowy wynik w `docs/results/`;
+- **fuzzing**: opis kampanii i wyniki w `docs/fuzzing.md`;
 - **żadnych danych prywatnych w repozytorium**: korpus to archiwa z treścią wymyśloną i publiczne zestawy testowe;
-- **katalog główny ma cztery pliki** (`go.mod`, `LICENSE`, `NOTICE`, `README.md`), jak w pozostałych repozytoriach
-  rodziny: testy całego repozytorium są w `internal/project`, dziennik zmian w `docs/CHANGELOG.md`, ten plik
-  w `.claude/`. README zaczyna się od krótkiego opisu i tabeli porównawczej z medalami; liczby w niej pochodzą
-  z `docs/results/` i po każdym nowym pomiarze trzeba je uzgodnić;
-- nazwy plików, pakietów i identyfikatorów po angielsku; komentarze dokumentacyjne publicznego API, `README.md`,
-  `docs/provenance.md` i `docs/methodology.md` po angielsku; komentarze wewnętrzne, ADR, plan, wymagania i pomiary
-  po polsku; komunikaty biblioteki po angielsku, ze stałym kodem do tłumaczenia przez wywołującego;
-- każda decyzja = plik w `docs/adr/`; pytania bez decyzji w `docs/adr/open-questions.md`;
-- liczby są datowane i podpisane sposobem pomiaru;
-- opisy commitów po angielsku; przed commitem muszą przechodzić `gofmt`, `go vet ./...` i `go test ./...`.
+- testy całego repozytorium są w `internal/project`; liczby tabeli porównawczej w README pochodzą
+  z `docs/results/` i po każdym nowym pomiarze trzeba je uzgodnić.
