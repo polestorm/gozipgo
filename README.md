@@ -183,7 +183,7 @@ refuses the file. This case was found by gozipgo's own fuzzer and fixed in v0.1.
 
 ## Status
 
-Version 0.1.1 has the reader; the writer and the compressor are on the main branch and will be in 0.2.0.
+Version 0.2.0 has the reader, the writer and the compressor.
 The API may still change before 1.0. Requires Go 1.26 or newer.
 
 - Format inventory: 220 of 220 records, fields, flag bits and methods of the specification have a verdict

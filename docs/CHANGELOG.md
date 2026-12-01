@@ -3,9 +3,15 @@
 Versions follow semantic versioning. In 0.x the API may grow; an incompatible change needs a decision record in
 `docs/adr/`. Release tags are signed from v0.1.0 on.
 
-## Unreleased
+## v0.2.0 (2026-12-01)
 
-Includes the security fix released as v0.1.1 (below).
+Stages 3 and 4 of the plan: the writer, the compressor and the measurements. Includes the security fix released as
+v0.1.1 (below).
+
+The four fuzzers ran for 25 hours in total on the code of this release (commit `b031405`, the same library code
+as the tag) with coverage guidance and without a finding: 3.69 billion executions on an Apple M5 Pro
+(`docs/fuzzing.md`). Fuzzing campaigns before this one ran test binaries built without coverage
+instrumentation; the journal marks them and they do not count towards the criterion.
 
 Two new options of the reader, both off by default and reported by `Reader.Relaxed`
 (`docs/adr/0006-relaxations-from-the-first-consumer.md`): `AllowVersionHostByte` takes only the lower byte of
