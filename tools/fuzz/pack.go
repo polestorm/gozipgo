@@ -345,18 +345,23 @@ func stationScript(commit string, fuzzers []fuzzer) string {
 #
 # Źródła commita leżą w src/ obok skryptu. Wszystkie fuzzery biegną jednocześnie, więc do K5 liczy się suma ich
 # czasów, a kampania trwa tyle, ile jeden fuzzer. Liczba fuzzerów razy liczba procesów nie może przekraczać liczby rdzeni.
+# Korpus fuzzerów jest wspólny dla kolejnych kampanii projektu: $CACHE/<Fuzzer> (domyślnie ~/fuzz/cache/gozipgo,
+# decyzja właściciela z 2026-12-01). Jego rozmiar na starcie i na końcu trafia do run.log i do docs/fuzzing.md.
 # Dziennik: work/journal.tsv (data, commit, pakiet, fuzzer, sekundy, wykonania, wynik); pełne wyjście: work/logs/.
 # Wejście łamiące niezmiennik Go zapisuje w src/<pakiet>/testdata/fuzz/<Fuzzer>/ — skopiuj je do repozytorium.
 set -u
 COMMIT=` + commit + `
 BASE=$(cd "$(dirname "$0")" && pwd)
 WORK=$BASE/work
+CACHE=${CACHE:-$HOME/fuzz/cache/gozipgo}
 PER=${1:-375}
 PAR=${2:-3}
 say() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
-mkdir -p "$WORK/logs" "$WORK/cache" "$BASE/bin"
+mkdir -p "$WORK/logs" "$CACHE" "$BASE/bin"
+corpus() { for F in $(printf '%s' "$LIST" | awk '{ print $3 }'); do printf ' %s=%s' "$F" "$(find "$CACHE/$F" -type f 2>/dev/null | wc -l | tr -d ' ')"; done; }
 LIST='` + list.String() + `'
 say "gozipgo fuzz: ` + strconv.Itoa(len(fuzzers)) + ` fuzzers x $PER min concurrently, $PAR workers each, $(uname -s)-$(uname -m), commit $COMMIT, $(go version)"
+say "corpus at start ($CACHE):$(corpus)"
 printf '%s' "$LIST" | while read -r DIR BIN NAME; do
   [ -n "$NAME" ] || continue
   ( cd "$BASE/src" && go test -c -fuzz=Fuzz -o "$BASE/bin/$BIN.test" "./$DIR" ) || { say "build failed: $DIR"; exit 1; }
@@ -367,7 +372,7 @@ one() { # DIR BIN NAME
   LOG="$WORK/logs/$(date +%Y%m%d-%H%M%S)-$3.log"
   ( cd "$BASE/src/$1" && "$BASE/bin/$2.test" -test.run '^$' -test.fuzz "^$3\$" \
       -test.fuzztime "${PER}m" -test.fuzzminimizetime 10s -test.parallel "$PAR" -test.timeout 0 \
-      -test.fuzzcachedir "$WORK/cache/$3" ) > "$LOG" 2>&1
+      -test.fuzzcachedir "$CACHE/$3" ) > "$LOG" 2>&1
   RC=$?
   SECS=$(( $(date +%s) - START ))
   EXECS=$(sed -n 's/.*execs: \([0-9][0-9]*\).*/\1/p' "$LOG" | tail -n 1)
@@ -384,6 +389,7 @@ one() { # DIR BIN NAME
   say "$3: ${SECS}s, $EXECS execs, $RESULT"
 }
 ` + start.String() + `wait
+say "corpus at end ($CACHE):$(corpus)"
 echo "summary (journal $WORK/journal.tsv):"
 LC_ALL=C awk -F '\t' -v c="$COMMIT" '$2 == c { s += $5; e += $6; n++; if ($7 != "ok") f++ }
   END { printf "  %d runs, %.1f h, %d execs, %d failure(s)\n", n, s / 3600, e, f; exit (f > 0) }' "$WORK/journal.tsv"

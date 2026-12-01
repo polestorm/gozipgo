@@ -94,7 +94,9 @@ Zasady:
   pisarz daje te same bajty na każdym systemie i w każdej wersji Go;
 - **porównania z innymi** (`archive/zip`, Info-ZIP, 7-Zip, Python i każdy inny kandydat): metoda
   w `docs/methodology.md`, surowy wynik w `docs/results/`;
-- **fuzzing**: opis kampanii i wyniki w `docs/fuzzing.md`;
+- **fuzzing**: opis kampanii i wyniki w `docs/fuzzing.md`. Odstępstwo od reguły globalnej (decyzja właściciela
+  z 2026-12-01): korpus fuzzerów na stacji (`~/fuzz/cache/gozipgo/<Fuzzer>`) nie jest czyszczony po kampanii, tylko
+  jest punktem startu następnej; rozmiar na starcie i na końcu każdej kampanii zapisujemy w `docs/fuzzing.md`;
 - **żadnych danych prywatnych w repozytorium**: korpus to archiwa z treścią wymyśloną i publiczne zestawy testowe;
 - testy całego repozytorium są w `internal/project`; liczby tabeli porównawczej w README pochodzą
   z `docs/results/` i po każdym nowym pomiarze trzeba je uzgodnić.

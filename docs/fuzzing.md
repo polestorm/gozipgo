@@ -44,6 +44,25 @@ rdzeni maszyny. Każdy wiersz podaje host, sprzęt, liczbę procesów i liczbę 
 to więcej pracy: ta sama kampania dała 3,69 mld wykonań na stacji i 2,09 mld na Synology (tam bez instrumentacji,
 która spowalnia pojedyncze wykonanie).
 
+## Korpus między kampaniami
+
+Decyzja właściciela z 2026-12-01: korpus, który fuzzery budują w czasie kampanii (wejścia otwierające nowe ścieżki
+w kodzie, nie znaleziska), **zostaje na stacji i jest punktem startu następnej kampanii**, zamiast być kasowany po
+każdej. Leży w `~/fuzz/cache/gozipgo/<Fuzzer>` (`-test.fuzzcachedir`), poza katalogiem kampanii, który po imporcie
+dziennika jest usuwany. To odstępstwo od reguły globalnej, która każe czyścić korpus po kampanii.
+
+- Za: kampania zaczyna od osiągniętego pokrycia, więc ta sama doba sprawdza głębiej; po zmianie kodu Go przelicza
+  pokrycie każdego wejścia na nowej binarce, więc korpus zostaje ważny.
+- Przeciw: kampania nie jest samodzielna (zależy od korpusu spoza repozytorium) i korpus rośnie bez przycinania,
+  bo Go nie scala korpusu do minimalnego zbioru.
+- Dlatego: K5 dalej wymaga 24 h niezależnie od korpusu, a każda kampania ma tu wiersz z rozmiarem korpusu na starcie
+  i na końcu (`run.sh` stacji zapisuje oba w `run.log`). Korpus z ziaren publicznych nie zawiera danych prywatnych
+  i nie trafia do repozytorium; do repozytorium trafiają tylko wejścia łamiące niezmiennik (`testdata/fuzz`).
+
+| Kampania | Host | Korpus na starcie (wejścia) | Korpus na końcu (wejścia) |
+|---|---|---|---|
+| `b031405`, 2026-11-30 | Mac mini M5 Pro | same ziarna z repozytorium | `FuzzDeflate` 539, `FuzzInflate` 393, `FuzzReader` 913, `FuzzRoundTrip` 1009 (120 MB) |
+
 ## Narzędzie
 
 ```sh

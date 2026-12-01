@@ -125,6 +125,10 @@ func TestStationScript(t *testing.T) {
 		"one internal/inflate internal-inflate FuzzInflate &\nwait\n",
 		"FAIL no coverage instrumentation",
 		"2 fuzzers x $PER min concurrently",
+		`CACHE=${CACHE:-$HOME/fuzz/cache/gozipgo}`,
+		`-test.fuzzcachedir "$CACHE/$3"`,
+		"corpus at start",
+		"corpus at end",
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("run.sh lacks %q", want)
