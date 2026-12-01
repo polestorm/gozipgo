@@ -12,6 +12,7 @@
 //
 //	go -C tools/fuzz run . -root ../.. -list                    # tylko lista fuzzerów
 //	go -C tools/fuzz run . -root ../.. -pack ../../out/fuzzpack # paczka dla serwera bez Go (pack.go)
+//	go -C tools/fuzz run . -root ../.. -station ../../out/station # run.sh dla stacji z Go: wszystkie fuzzery naraz
 //	go -C tools/fuzz run . -root ../.. -import journal.tsv      # wiersze z dziennika serwera do docs/fuzzing.md
 //	go -C tools/fuzz run . -root ../.. -duration 3h             # wszystkie fuzzery, łącznie 3 h (lokalnie: patrz niżej)
 //	go -C tools/fuzz run . -root ../.. -duration 21h -rounds 3  # trzy rundy po 7 h
@@ -56,6 +57,7 @@ type result struct {
 	logPath  string
 	commit   string
 	modified bool
+	blind    bool   // binarka bez instrumentacji pokrycia (dawne paczki): przebieg nie liczy się do K5
 	host     string // host i sprzęt, na którym przebieg działał (kolumna dziennika)
 }
 
@@ -76,6 +78,8 @@ func main() {
 	packDir := flag.String("pack", "", "build a self-contained package for a server without Go into this directory")
 	targets := flag.String("targets", "linux/amd64", "-pack: GOOS/GOARCH list")
 	withData := flag.Bool("data", true, "-pack: include the fetched test data the fuzzers read as seed inputs")
+	stationDir := flag.String("station", "", "write run.sh for a station that has Go (all fuzzers at once, built there) into this directory")
+	blind := flag.Bool("blind", false, "-import: the runs used test binaries without coverage instrumentation; they do not count towards K5")
 	importPath := flag.String("import", "", "append the rows of a server journal (journal.tsv) to the journal")
 	host := flag.String("host", "", "journal column \"Host i sprzęt\" (default: "+serverHost+" for -import, "+localHost()+" for local runs)")
 	flag.Parse()
@@ -111,13 +115,19 @@ func main() {
 		if *host == "" {
 			*host = serverHost
 		}
-		if err := importJournal(*importPath, journalPath(*root, *journal), *host); err != nil {
+		if err := importJournal(*importPath, journalPath(*root, *journal), *host, *blind); err != nil {
 			fail(err)
 		}
 		return
 	}
 	if len(fuzzers) == 0 {
 		fail(fmt.Errorf("no fuzzers selected"))
+	}
+	if *stationDir != "" {
+		if err := station(*root, *stationDir, fuzzers); err != nil {
+			fail(err)
+		}
+		return
 	}
 	if *packDir != "" {
 		if err := pack(*root, *packDir, fuzzers, strings.Split(*targets, ","), *withData); err != nil {
@@ -321,6 +331,10 @@ func appendJournal(path string, rs []result) error {
 	}
 	for _, r := range rs {
 		status := "ok"
+		if r.blind {
+			// nie zaczyna się od „ok”, więc tools/evidence nie liczy wiersza do K5
+			status = blindNote + ": ok"
+		}
 		if !r.ok {
 			status = "**błąd**: " + cell(r.detail)
 		}
@@ -334,6 +348,9 @@ func appendJournal(path string, rs []result) error {
 	}
 	return f.Close()
 }
+
+// blindNote poprzedza wynik przebiegu binarką bez instrumentacji pokrycia.
+const blindNote = "bez instrumentacji pokrycia"
 
 // cell zabezpiecza tekst wstawiany do komórki tabeli Markdown.
 func cell(s string) string {

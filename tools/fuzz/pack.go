@@ -20,7 +20,7 @@ import (
 //
 //	fuzzpack/
 //	  run.sh                       skrypt sh (BusyBox): kolejno każdy fuzzer, dziennik journal.tsv
-//	  bin/<goos>-<goarch>/<pkg>.test binarki testów z `go test -c` (CGO_ENABLED=0)
+//	  bin/<goos>-<goarch>/<pkg>.test binarki testów z `go test -c -fuzz=Fuzz` (CGO_ENABLED=0, z instrumentacją pokrycia)
 //	  tree/<pakiet>/testdata/fuzz/   wejścia regresji fuzzerów, w układzie repozytorium
 //	  tree/testdata/...              dane testowe, które fuzzery czytają jako wejścia startowe
 //	fuzzpack.tar.gz                to samo w jednym archiwum
@@ -83,7 +83,8 @@ func pack(root, dir string, fuzzers []fuzzer, targets []string, withData bool) e
 			if err != nil {
 				return err
 			}
-			cmd := exec.Command("go", "test", "-c", "-o", out, p)
+			// -fuzz przy budowaniu włącza instrumentację pokrycia; bez niej fuzzer mutuje wejścia na ślepo.
+			cmd := exec.Command("go", "test", "-c", "-fuzz=Fuzz", "-o", out, p)
 			cmd.Dir = root
 			cmd.Env = append(os.Environ(), "GOOS="+goos, "GOARCH="+goarch, "CGO_ENABLED=0")
 			if b, err := cmd.CombinedOutput(); err != nil {
@@ -309,7 +310,9 @@ printf '%s' "$LIST" | while read -r DIR BIN NAME; do
   SECS=$((END - START))
   EXECS=$(sed -n 's/.*execs: \([0-9][0-9]*\).*/\1/p' "$LOG" | tail -n 1)
   [ -n "$EXECS" ] || EXECS=0
-  if [ "$RC" -eq 0 ]; then
+  if grep -q 'not built with coverage instrumentation' "$LOG"; then
+    RESULT="FAIL no coverage instrumentation log=$LOG"
+  elif [ "$RC" -eq 0 ]; then
     RESULT=ok
   else
     INPUT=$(sed -n 's/.*Failing input written to \([^ ]*\).*/\1/p' "$LOG" | tail -n 1)
@@ -324,8 +327,90 @@ LC_ALL=C awk -F '\t' -v c="$COMMIT" '$2 == c { s += $5; e += $6; n++; if ($7 != 
 `
 }
 
-// importJournal dopisuje do dziennika docs/fuzzing.md wiersze z journal.tsv z serwera.
-func importJournal(src, journal, host string) error {
+// stationScript zwraca run.sh dla stacji z narzędziami Go (docs/fuzzing.md): źródła commita leżą w src/ obok
+// skryptu (git archive), binarki powstają na miejscu z instrumentacją pokrycia, a wszystkie fuzzery biegną
+// jednocześnie, każdy przez ten sam czas. Dziennik ma ten sam układ co w paczce dla serwera bez Go.
+func stationScript(commit string, fuzzers []fuzzer) string {
+	var list, start strings.Builder
+	for _, f := range fuzzers {
+		dir := path.Clean(strings.TrimPrefix(f.pkg, "./"))
+		fmt.Fprintf(&list, "%s %s %s\n", dir, binName(f.pkg), f.name)
+		fmt.Fprintf(&start, "one %s %s %s &\n", dir, binName(f.pkg), f.name)
+	}
+	return `#!/bin/sh
+# Kampania fuzzingu gozipgo na stacji z Go (docs/fuzzing.md). Commit: ` + commit + `
+#
+# Użycie: ./run.sh [MINUTY_NA_FUZZER] [WORKERY_NA_FUZZER]   (domyślnie 375 min i 3 procesy; ` + strconv.Itoa(len(fuzzers)) + ` fuzzery naraz)
+#         przez wspólną kolejkę stacji: ~/fuzz/queue.sh ~/fuzz/gozipgo/` + commit + `
+#
+# Źródła commita leżą w src/ obok skryptu. Wszystkie fuzzery biegną jednocześnie, więc do K5 liczy się suma ich
+# czasów, a kampania trwa tyle, ile jeden fuzzer. Liczba fuzzerów razy liczba procesów nie może przekraczać liczby rdzeni.
+# Dziennik: work/journal.tsv (data, commit, pakiet, fuzzer, sekundy, wykonania, wynik); pełne wyjście: work/logs/.
+# Wejście łamiące niezmiennik Go zapisuje w src/<pakiet>/testdata/fuzz/<Fuzzer>/ — skopiuj je do repozytorium.
+set -u
+COMMIT=` + commit + `
+BASE=$(cd "$(dirname "$0")" && pwd)
+WORK=$BASE/work
+PER=${1:-375}
+PAR=${2:-3}
+say() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
+mkdir -p "$WORK/logs" "$WORK/cache" "$BASE/bin"
+LIST='` + list.String() + `'
+say "gozipgo fuzz: ` + strconv.Itoa(len(fuzzers)) + ` fuzzers x $PER min concurrently, $PAR workers each, $(uname -s)-$(uname -m), commit $COMMIT, $(go version)"
+printf '%s' "$LIST" | while read -r DIR BIN NAME; do
+  [ -n "$NAME" ] || continue
+  ( cd "$BASE/src" && go test -c -fuzz=Fuzz -o "$BASE/bin/$BIN.test" "./$DIR" ) || { say "build failed: $DIR"; exit 1; }
+done || exit 1
+one() { # DIR BIN NAME
+  START=$(date +%s)
+  STAMP=$(date '+%Y-%m-%d %H:%M')
+  LOG="$WORK/logs/$(date +%Y%m%d-%H%M%S)-$3.log"
+  ( cd "$BASE/src/$1" && "$BASE/bin/$2.test" -test.run '^$' -test.fuzz "^$3\$" \
+      -test.fuzztime "${PER}m" -test.fuzzminimizetime 10s -test.parallel "$PAR" -test.timeout 0 \
+      -test.fuzzcachedir "$WORK/cache/$3" ) > "$LOG" 2>&1
+  RC=$?
+  SECS=$(( $(date +%s) - START ))
+  EXECS=$(sed -n 's/.*execs: \([0-9][0-9]*\).*/\1/p' "$LOG" | tail -n 1)
+  [ -n "$EXECS" ] || EXECS=0
+  if grep -q 'not built with coverage instrumentation' "$LOG"; then
+    RESULT="FAIL no coverage instrumentation log=$LOG"
+  elif [ "$RC" -eq 0 ]; then
+    RESULT=ok
+  else
+    INPUT=$(sed -n 's/.*Failing input written to \([^ ]*\).*/\1/p' "$LOG" | tail -n 1)
+    RESULT="FAIL rc=$RC ${INPUT:+input=$1/$INPUT} log=$LOG"
+  fi
+  printf '%s\t%s\t./%s\t%s\t%s\t%s\t%s\n' "$STAMP" "$COMMIT" "$1" "$3" "$SECS" "$EXECS" "$RESULT" >> "$WORK/journal.tsv"
+  say "$3: ${SECS}s, $EXECS execs, $RESULT"
+}
+` + start.String() + `wait
+echo "summary (journal $WORK/journal.tsv):"
+LC_ALL=C awk -F '\t' -v c="$COMMIT" '$2 == c { s += $5; e += $6; n++; if ($7 != "ok") f++ }
+  END { printf "  %d runs, %.1f h, %d execs, %d failure(s)\n", n, s / 3600, e, f; exit (f > 0) }' "$WORK/journal.tsv"
+`
+}
+
+// station zapisuje run.sh dla stacji z Go. Commit musi być czysty: stacja dostaje źródła przez git archive,
+// więc niezatwierdzone zmiany i tak by na nią nie trafiły.
+func station(root, dir string, fuzzers []fuzzer) error {
+	commit, modified := gitState(root)
+	if modified {
+		return fmt.Errorf("uncommitted changes: the station gets the sources of commit %s by git archive, commit first", commit)
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(dir, "run.sh"), []byte(stationScript(commit, fuzzers)), 0o755); err != nil {
+		return err
+	}
+	fmt.Printf("script: %s (commit %s)\nstation directory: ~/fuzz/gozipgo/%s/ with the sources in src/ (git archive %s)\n",
+		filepath.Join(dir, "run.sh"), commit, commit, commit)
+	return nil
+}
+
+// importJournal dopisuje do dziennika docs/fuzzing.md wiersze z journal.tsv z serwera. blind oznacza przebiegi
+// binarką bez instrumentacji pokrycia: ich wynik „ok” dostaje dopisek i nie liczy się do K5.
+func importJournal(src, journal, host string, blind bool) error {
 	f, err := os.Open(src)
 	if err != nil {
 		return err
@@ -355,7 +440,7 @@ func importJournal(src, journal, host string) error {
 		if !r.ok {
 			r.detail = cols[6]
 		}
-		r.host = host
+		r.host, r.blind = host, blind
 		rs = append(rs, r)
 	}
 	if err := sc.Err(); err != nil {

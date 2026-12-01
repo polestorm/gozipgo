@@ -85,7 +85,7 @@ func TestImportJournal(t *testing.T) {
 		"2026-11-27 03:05\tabc1234-dirty\t./internal/inflate\tFuzzInflate\t60\t5\tFAIL rc=1 input=x log=y\n"+
 		"short\trow\n")
 	journal := filepath.Join(dir, "fuzzing.md")
-	if err := importJournal(tsv, journal, "NAS"); err != nil {
+	if err := importJournal(tsv, journal, "NAS", false); err != nil {
 		t.Fatal(err)
 	}
 	b, _ := os.ReadFile(journal)
@@ -93,6 +93,47 @@ func TestImportJournal(t *testing.T) {
 		"| 2026-11-27 03:05 | `abc1234` (zmiany) | NAS | `FuzzInflate` (./internal/inflate) | 1m0s | 5 | **błąd**: FAIL rc=1 input=x log=y |\n"
 	if string(b) != want {
 		t.Errorf("journal:\n%s\nwant:\n%s", b, want)
+	}
+}
+
+// Przebiegi binarką bez instrumentacji pokrycia dostają dopisek przed „ok”: tools/evidence liczy do K5 tylko
+// wiersze, których wynik zaczyna się od „ok”.
+func TestImportBlindJournal(t *testing.T) {
+	dir := t.TempDir()
+	tsv := filepath.Join(dir, "journal.tsv")
+	writeTestFile(t, tsv, "2026-11-27 01:05\tabc1234\t./zipreader\tFuzzReader\t7200\t1000\tok\n")
+	journal := filepath.Join(dir, "fuzzing.md")
+	if err := importJournal(tsv, journal, "NAS", true); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(journal)
+	want := "| 2026-11-27 01:05 | `abc1234` | NAS | `FuzzReader` (./zipreader) | 2h0m0s | 1000 | bez instrumentacji pokrycia: ok |\n"
+	if string(b) != want {
+		t.Errorf("journal:\n%s\nwant:\n%s", b, want)
+	}
+}
+
+// Skrypt stacji buduje binarki z instrumentacją pokrycia, uruchamia wszystkie fuzzery naraz i nie uznaje
+// przebiegu bez instrumentacji.
+func TestStationScript(t *testing.T) {
+	s := stationScript("abc1234", []fuzzer{{"./zipreader", "FuzzReader"}, {"./internal/inflate", "FuzzInflate"}})
+	for _, want := range []string{
+		"#!/bin/sh\n",
+		"COMMIT=abc1234\n",
+		"go test -c -fuzz=Fuzz",
+		"one zipreader zipreader FuzzReader &\n",
+		"one internal/inflate internal-inflate FuzzInflate &\nwait\n",
+		"FAIL no coverage instrumentation",
+		"2 fuzzers x $PER min concurrently",
+	} {
+		if !strings.Contains(s, want) {
+			t.Errorf("run.sh lacks %q", want)
+		}
+	}
+	for _, bashism := range []string{"[[", "function ", "local ", "<<<", "${BASH"} {
+		if strings.Contains(s, bashism) {
+			t.Errorf("run.sh contains %q", bashism)
+		}
 	}
 }
 
@@ -108,6 +149,7 @@ func TestRunScript(t *testing.T) {
 		"~/fuzz/gozipgo/abc1234",
 		`if [ "$PAR" -gt 4 ]; then PAR=4; fi`,
 		"-test.fuzzcachedir",
+		"FAIL no coverage instrumentation",
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("run.sh lacks %q", want)

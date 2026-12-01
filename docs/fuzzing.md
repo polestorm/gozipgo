@@ -6,26 +6,66 @@ tu jeden wiersz.
 
 ## Gdzie wolno uruchamiać
 
-1. **Synology „StormSyn”** (DS224+, x86_64, 4 rdzenie Celeron J4125): wybór domyślny. Na serwerze nie ma Go:
-   binarki testów buduje się na Macu (`GOOS=linux GOARCH=amd64 go test -c`), kopiuje z `testdata/fuzz` i danymi
-   startowymi do `~/fuzz/gozipgo/<commit>/` i zleca przez wspólną kolejkę `~/fuzz/queue.sh` (jedna kampania naraz
-   dla wszystkich projektów, `-test.parallel` najwyżej 4).
-2. **Mac tylko w nocy (00:00–07:00) i na zasilaniu sieciowym**, z `-fuzztime` dobranym tak, żeby skończyć przed 07:00.
-3. W pozostałych przypadkach kampania czeka w kolejce.
+1. **Mac mini „M5 Pro”** (Apple M5 Pro, 15 rdzeni, 24 GB, darwin/arm64, z Go; od 2026-11-30): wybór domyślny.
+   Stacja dostaje źródła commita przez `git archive` do `~/fuzz/gozipgo/<commit>/src`, buduje binarki na miejscu
+   i uruchamia wszystkie fuzzery jednocześnie, każdy przez ten sam czas (`run.sh` z `tools/fuzz -station`).
+   Zlecenie przez wspólną kolejkę stacji `~/fuzz/queue.sh`: jedna kampania naraz dla wszystkich projektów,
+   `-test.parallel` najwyżej 10.
+2. **Synology „StormSyn”** (DS224+, x86_64, 4 rdzenie Celeron J4125): gdy stacja jest niedostępna albo przebieg ma
+   biec na linux/amd64. Na serwerze nie ma Go: paczkę z binarkami buduje `tools/fuzz -pack`, trafia ona do
+   `~/fuzz/gozipgo/<commit>/` i jest zlecana przez `~/fuzz/queue.sh` (`-test.parallel` najwyżej 4); fuzzery biegną
+   kolejno.
+3. **Mac właściciela tylko w nocy (00:00–07:00) i na zasilaniu sieciowym**, z `-fuzztime` dobranym tak, żeby skończyć
+   przed 07:00.
+4. W pozostałych przypadkach kampania czeka w kolejce.
 
 Lokalnie zawsze wolno: `go test` z wejściami regresji (bez `-fuzz`) oraz krótki przebieg sprawdzający poprawkę
 (≤ 2 min, `-parallel 2`).
+
+## Instrumentacja pokrycia
+
+Binarka do fuzzingu musi być zbudowana z flagą `-fuzz` (`go test -c -fuzz=Fuzz`): samo `go test -c` daje binarkę
+bez instrumentacji pokrycia i fuzzer mutuje wtedy wejścia startowe na ślepo. **Paczki `tools/fuzz -pack` do
+2026-11-30 były budowane bez tej flagi, więc wszystkie kampanie na Synology do tego dnia biegły bez prowadzenia
+pokryciem.** W tabeli „Przebiegi” mają wynik „bez instrumentacji pokrycia: ok” i nie liczą się do K5. Przebiegi
+lokalne (`go test -fuzz`) i kampanie na stacji miały instrumentację; wszystkie cztery znaleziska z tabeli niżej
+pochodzą z przebiegów lokalnych. Wydania v0.1.0 i v0.1.1 nie powoływały się na K5.
+
+Od 2026-12-01 `tools/fuzz` buduje paczki z `-fuzz=Fuzz`, a oba skrypty `run.sh` zapisują przebieg, którego dziennik
+zawiera ostrzeżenie `not built with coverage instrumentation`, jako nieudany. Dziennik instrumentowanego przebiegu
+zaczyna się od `gathering baseline coverage`.
+
+## Jak liczymy czas
+
+K5 liczy **sumę czasów zegarowych fuzzerów**, nie rdzeniogodziny: cztery fuzzery po 6 h 15 min to 25 h niezależnie
+od tego, czy biegły kolejno (Synology), czy jednocześnie na osobnych rdzeniach (stacja; kampania trwa wtedy
+6 h 15 min). Liczba procesów na fuzzer nie mnoży czasu. Liczba fuzzerów razy liczba procesów nie przekracza liczby
+rdzeni maszyny. Każdy wiersz podaje host, sprzęt, liczbę procesów i liczbę wykonań, bo godzina na szybszej maszynie
+to więcej pracy: ta sama kampania dała 3,69 mld wykonań na stacji i 2,09 mld na Synology (tam bez instrumentacji,
+która spowalnia pojedyncze wykonanie).
 
 ## Narzędzie
 
 ```sh
 go -C tools/fuzz run . -root ../.. -list                       # fuzzery znalezione w module
+# stacja z Go (wybór domyślny): źródła commita i skrypt, potem kolejka
+go -C tools/fuzz run . -root ../.. -station ../../out/station  # out/station/run.sh; wymaga czystego drzewa
+git archive <commit> | ssh <stacja> 'mkdir -p ~/fuzz/gozipgo/<commit>/src && tar xf - -C ~/fuzz/gozipgo/<commit>/src'
+scp out/station/run.sh <stacja>:fuzz/gozipgo/<commit>/run.sh
+ssh <stacja> 'nohup ~/fuzz/queue.sh ~/fuzz/gozipgo/<commit> >/dev/null 2>&1 &'
+go -C tools/fuzz run . -root ../.. -import journal.tsv -host "<host i sprzęt, liczba procesów>"
+# serwer bez Go
 go -C tools/fuzz run . -root ../.. -pack ../../out/fuzzpack    # binarki linux/amd64, run.sh, out/fuzzpack.tar.gz
 tar czf - -C out/fuzzpack . | ssh <serwer> 'mkdir -p ~/fuzz/gozipgo/<commit> && tar xzf - -C ~/fuzz/gozipgo/<commit>'
 ssh <serwer> 'nohup setsid ~/fuzz/queue.sh ~/fuzz/gozipgo/<commit> >/dev/null 2>&1 &'
 go -C tools/fuzz run . -root ../.. -import journal.tsv         # wiersze z serwera do tabeli „Przebiegi”
+go -C tools/fuzz run . -root ../.. -import journal.tsv -blind  # przebiegi dawną paczką bez instrumentacji
 go -C tools/fuzz run . -root ../.. -only Reader -duration 2m -parallel 2   # tylko krótkie sprawdzenie lokalne
 ```
+
+Stacja dostaje przez `git archive` tylko to, co jest w repozytorium: wejściami startowymi są tam wejścia regresji,
+korpus zgodności i korpus wrogi, bez zestawów pobieranych przez `tools/fetch` (paczka `-pack` je zawiera, jeśli
+są w kopii roboczej).
 
 Do K5 liczą się wiersze tabeli „Przebiegi” z wynikiem „ok”, z czystego drzewa, na commicie kandydata albo na
 commicie o tym samym kodzie biblioteki; wiersz z awarią na kodzie kandydata zeruje licznik (`tools/evidence`).
@@ -57,7 +97,10 @@ pola rekordów, nie tylko bajty).
 
 ## Przebiegi
 
-Ta tabela musi być ostatnia w pliku: `tools/fuzz` dopisuje wiersze na jego końcu.
+Ta tabela musi być ostatnia w pliku: `tools/fuzz` dopisuje wiersze na jego końcu, więc kolejność wierszy to
+kolejność dopisywania, nie dat. Kampania na `1469779` (Synology, od 2026-11-27 13:30) została zatrzymana po
+pierwszym fuzzerze na prośbę właściciela, bo zastąpił ją nowszy commit; kampanie na `8b5336e`, `1b386da` i `091ffd8`
+wycofano z kolejki przed startem z tego samego powodu.
 
 | Data | Commit | Host i sprzęt | Fuzzer | Czas zegarowy | Wykonania | Wynik |
 |---|---|---|---|---|---|---|
@@ -75,8 +118,20 @@ Ta tabela musi być ostatnia w pliku: `tools/fuzz` dopisuje wiersze na jego koń
 | 2026-11-27 12:56 | `1469779` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzInflate` (./internal/inflate) | 2m32s | 5018023 | ok |
 | 2026-11-27 12:59 | `1469779` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzReader` (./zipreader) | 2m33s | 1545926 | ok |
 | 2026-11-27 13:01 | `1469779` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzRoundTrip` (./zipwriter) | 2m32s | 173084 | ok |
-| — | `1469779` | Synology StormSyn (DS224+, Celeron J4125, 4 rdzenie) | `FuzzDeflate`, `FuzzInflate`, `FuzzReader`, `FuzzRoundTrip` | zlecone 4 × 375 min (25 h), 3 wątki | — | w toku od 2026-11-27 13:30 (pierwsza w kolejce po powrocie zasilania); koniec około 2026-11-28 14:30; wiersze z wynikiem dopisze `tools/fuzz -import` |
 | 2026-11-29 11:13 | `091ffd8` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzDeflate` (./internal/deflate) | 4m2s | 549404 | ok |
 | 2026-11-29 11:17 | `091ffd8` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzInflate` (./internal/inflate) | 4m1s | 15622413 | ok |
 | 2026-11-29 11:21 | `091ffd8` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzReader` (./zipreader) | 4m3s | 8114253 | ok |
 | 2026-11-29 11:25 | `091ffd8` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzRoundTrip` (./zipwriter) | 4m2s | 3039262 | ok |
+| 2026-11-27 13:30 | `1469779` | Synology StormSyn (DS224+, Celeron J4125, 4 rdzenie), 3 procesy | `FuzzDeflate` (./internal/deflate) | 6h15m0s | 100122975 | bez instrumentacji pokrycia: ok |
+| 2026-11-28 11:33 | `3bb5a06` | Synology StormSyn (DS224+, Celeron J4125, 4 rdzenie), 3 procesy | `FuzzDeflate` (./internal/deflate) | 6h15m1s | 72264764 | bez instrumentacji pokrycia: ok |
+| 2026-11-28 17:48 | `3bb5a06` | Synology StormSyn (DS224+, Celeron J4125, 4 rdzenie), 3 procesy | `FuzzInflate` (./internal/inflate) | 6h15m0s | 262021406 | bez instrumentacji pokrycia: ok |
+| 2026-11-29 00:03 | `3bb5a06` | Synology StormSyn (DS224+, Celeron J4125, 4 rdzenie), 3 procesy | `FuzzReader` (./zipreader) | 0s | 0 | nieuruchomiony: paczka nie zawierała `zipreader/errors.go`, który fuzzer czyta z dysku (wada paczki, nie biblioteki; `tools/fuzz` pakuje go od `091ffd8`) |
+| 2026-11-29 00:03 | `3bb5a06` | Synology StormSyn (DS224+, Celeron J4125, 4 rdzenie), 3 procesy | `FuzzRoundTrip` (./zipwriter) | 6h15m0s | 385216025 | bez instrumentacji pokrycia: ok |
+| 2026-11-30 06:18 | `b031405` | Synology StormSyn (DS224+, Celeron J4125, 4 rdzenie), 3 procesy | `FuzzDeflate` (./internal/deflate) | 6h15m1s | 52242994 | bez instrumentacji pokrycia: ok |
+| 2026-11-30 12:33 | `b031405` | Synology StormSyn (DS224+, Celeron J4125, 4 rdzenie), 3 procesy | `FuzzInflate` (./internal/inflate) | 6h15m0s | 268343092 | bez instrumentacji pokrycia: ok |
+| 2026-11-30 18:48 | `b031405` | Synology StormSyn (DS224+, Celeron J4125, 4 rdzenie), 3 procesy | `FuzzReader` (./zipreader) | 6h15m1s | 1384634472 | bez instrumentacji pokrycia: ok |
+| 2026-12-01 01:03 | `b031405` | Synology StormSyn (DS224+, Celeron J4125, 4 rdzenie), 3 procesy | `FuzzRoundTrip` (./zipwriter) | 6h15m0s | 386030028 | bez instrumentacji pokrycia: ok |
+| 2026-11-30 22:02 | `b031405` | Mac mini M5 Pro (darwin/arm64, 15 rdzeni), 3 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzRoundTrip` (./zipwriter) | 6h15m0s | 681823568 | ok |
+| 2026-11-30 22:02 | `b031405` | Mac mini M5 Pro (darwin/arm64, 15 rdzeni), 3 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzReader` (./zipreader) | 6h15m0s | 1550006440 | ok |
+| 2026-11-30 22:02 | `b031405` | Mac mini M5 Pro (darwin/arm64, 15 rdzeni), 3 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzInflate` (./internal/inflate) | 6h15m0s | 1397909954 | ok |
+| 2026-11-30 22:02 | `b031405` | Mac mini M5 Pro (darwin/arm64, 15 rdzeni), 3 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzDeflate` (./internal/deflate) | 6h15m0s | 62476509 | ok |

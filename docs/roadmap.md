@@ -25,6 +25,37 @@ ok. 0,6 tys., kompresor ok. 0,8 tys.).
   w 1.1.0 (decyzja właściciela przy etapie 3);
 - repozytorium publiczne od v0.1.0; założenie i pierwsze wypchnięcie na prośbę właściciela.
 
+## Pomysły na wydajność po v0.2.0
+
+Zapisane 2026-11-29 na commicie `c8d05f7`; żaden nie jest decyzją. Każdy zmienia kod biblioteki, więc wymaga nowej
+kampanii fuzzingu: warto zebrać je w jedno wydanie. Liczby „robocze” pochodzą z jednorazowego pomiaru poza
+repozytorium (Apple M4, go1.26.6) i nie trafiają do README; przed wdrożeniem pomiar powtarza `tools/bench`.
+
+Punkt wyjścia (`results/bench.tsv`, `b031405`): otwarcie archiwum o 100 000 wpisów 40,2 ms wobec 8,7 ms
+w `archive/zip`. Profil roboczy: wykrywanie powtórzonych nazw i konfliktu plik/katalog (`checkDuplicates`,
+sortowanie nazw) ok. 29 ms, odczyt katalogu centralnego ok. 9 ms, kontrola nazw ok. 3 ms, kontrola układu ok. 2 ms.
+Odczyt katalogu jest więc już na poziomie `archive/zip`; różnicę robią kontrole, których tamten nie wykonuje,
+głównie jedno sortowanie, które przy każdym porównaniu czyta długi wspólny początek nazw.
+
+| # | Pomysł | Oczekiwany skutek | Standardy |
+|---|---|---|---|
+| 1 | `checkDuplicates`: sortowanie znak po znaku (trójdzielny quicksort po rangach bajtów, grupy równych kluczy porządkowane numerem wpisu) zamiast `sort.Slice` z porównaniem całych nazw | robocze: sortowanie 100 000 nazw 7,8 ms zamiast 19,8 ms, kolejność identyczna z dzisiejszą; otwarcie szacowane na ok. 20 ms | bez zmian: ten sam wynik i ten sam kod błędu, bez haszowania, pamięć bez zmian. Do sprawdzenia: głębokość rekurencji i czas przy wrogich nazwach (`TestLinearTime`) |
+| 2 | szybka ścieżka, gdy nazwy są już w kolejności kontroli (typowe dla spakowanego drzewa katalogów): jedno przejście liniowe i brak sortowania | niezmierzone; szacunek otwarcia ok. 12–13 ms dla takich archiwów. Archiwum z `tools/bench` nie jest posortowane, więc jego wynik się nie zmieni | bez zmian |
+| 3 | tablica skrótów zamiast sortowania | robocze: wstawienie 100 000 nazw 1,3 ms; otwarcie szacowane na 14–16 ms | **obniża**: wyszukiwanie katalogów nadrzędnych przy nazwach z tysiącami ukośników przestaje być liniowe (K6), chyba że dojdzie limit głębokości ścieżki. Nierekomendowane |
+| 4 | opcja pomijająca kontrolę powtórzeń | zrównanie z `archive/zip` (dolna granica bez niej to ok. 12 ms: tyle kosztują pozostałe kontrole) | **obniża**: nazwane poluzowanie reguły „jedna interpretacja”. Nierekomendowane |
+| 5 | pisarz: niższy koszt stały na mały wpis (dziś 128 MB/s z samokontrolą, 174 bez, `klauspost/compress` 299) | niezmierzone; najpierw profil | bez zmian, o ile bajty wyniku zostają; inaczej decyzja i `-update-golden` |
+| 6 | pisarz: równoległa kompresja wpisów jako opcja. Wpisy są kompresowane niezależnie, więc bajty archiwum nie zależą od liczby wątków | niezmierzone; jedyna droga do przepustowości powyżej kandydatów jednowątkowych | bez zmian w bajtach i bezpieczeństwie; rośnie pamięć (bufor na każdy wpis w toku), do zmierzenia i opisania wzorem |
+| 7 | kompresor: wcześniejsza rezygnacja z szukania powtórzeń w treści niekompresowalnej (dziś 1163 MB/s, `klauspost/compress` 7010) | niezmierzone | bezpieczeństwo bez zmian; kosztem jest współczynnik na danych mieszanych (powtórzenie po długim szumie znajdowane jeszcze później) i nowe wzorce bajtów |
+
+Rozważone i odrzucone 2026-11-29: **przepisanie biblioteki od nowa**. Biblioteka ma 4 202 linie (153 kB) bez
+testów; `archive/zip` z `compress/flate` 5 463 linie (155 kB). Miejsca, w których przegrywamy, są punktowe
+(jedno sortowanie, koszt na wpis, samokontrola, szukanie w szumie), nie architektoniczne: nowa wersja przy tych
+samych zasadach doszłaby do tych samych miejsc, a kosztowałaby kontrakt bajtów, powiązanie wymagań z testami
+i historię fuzzingu. Przewagę dałoby dopiero odejście od zasad: asembler, samokontrola domyślnie wyłączona
+(25–35% przy zapisie), rezygnacja z dokładnego wyboru bloku.
+
+Rekomendowana kolejność: 1, 2, 5, potem 6 jako opcja.
+
 ## Wydania
 
 Tagi podpisane (`git tag -s vX.Y.Z -m vX.Y.Z`, sprawdzenie `git tag -v` przed wypchnięciem), `docs/CHANGELOG.md` od

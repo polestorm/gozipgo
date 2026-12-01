@@ -183,8 +183,8 @@ refuses the file. This case was found by gozipgo's own fuzzer and fixed in v0.1.
 
 ## Status
 
-Version 0.1.1 has the reader; the writer and the compressor are on the main branch and will be in 0.2.0, after a
-24-hour fuzzing campaign that is running. The API may still change before 1.0. Requires Go 1.26 or newer.
+Version 0.1.1 has the reader; the writer and the compressor are on the main branch and will be in 0.2.0.
+The API may still change before 1.0. Requires Go 1.26 or newer.
 
 - Format inventory: 220 of 220 records, fields, flag bits and methods of the specification have a verdict
   (handled, or refused with a named code) and an archive that shows it.
@@ -195,7 +195,9 @@ Version 0.1.1 has the reader; the writer and the compressor are on the main bran
 - First consumer: a DOCX reader of the same family reads its corpus of 3,126 Word documents through gozipgo with
   no change to gozipgo: 3,094 in strict mode, 3,098 with the two options for habits of real writers; the
   remaining 28 are encrypted or damaged files.
-- Not yet done: the 24-hour fuzzing campaign on the release candidate.
+- Fuzzing: four fuzzers ran for 25 hours in total (3.69 billion executions, coverage-guided) on the code of the
+  main branch without a finding; the journal with every run, its machine and its count is in
+  [docs/fuzzing.md](docs/fuzzing.md).
 
 ## The test corpus
 
