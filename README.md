@@ -195,9 +195,9 @@ The API may still change before 1.0. Requires Go 1.26 or newer.
 - First consumer: a DOCX reader of the same family reads its corpus of 3,126 Word documents through gozipgo with
   no change to gozipgo: 3,094 in strict mode, 3,098 with the two options for habits of real writers; the
   remaining 28 are encrypted or damaged files.
-- Fuzzing: four fuzzers ran for 25 hours in total (3.69 billion executions, coverage-guided) on the code of the
-  main branch without a finding; the journal with every run, its machine and its count is in
-  [docs/fuzzing.md](docs/fuzzing.md).
+- Fuzzing of version 0.2.0: 75 core-hours (four fuzzers, each 6 h 15 min on 3 cores of one machine at once;
+  25 hours of wall-clock in total, longest run 6 h 15 min), 3.69 billion coverage-guided executions, no finding.
+  Every campaign and corpus run per release is in [docs/test-log.md](docs/test-log.md).
 
 ## The test corpus
 
@@ -257,6 +257,7 @@ klauspost/compress has several compression levels and was measured as it ships, 
   they were made.
 - [docs/provenance.md](docs/provenance.md): the specifications the code is written from and the clean-room rules.
 - [docs/CHANGELOG.md](docs/CHANGELOG.md): releases; tags are signed.
+- [docs/test-log.md](docs/test-log.md): fuzzing campaigns and corpus runs for every release.
 - In Polish: [docs/differences.md](docs/differences.md) (what gozipgo refuses that other programs open, and why),
   [docs/testing.md](docs/testing.md) (tests and dated measurements), [docs/fuzzing.md](docs/fuzzing.md),
   [requirements/](requirements/) (numbered requirements), [docs/adr/](docs/adr/) (decisions),

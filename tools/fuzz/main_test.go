@@ -113,10 +113,35 @@ func TestImportBlindJournal(t *testing.T) {
 	}
 }
 
+// Dziennik stacji ma ósmą kolumnę z liczbą procesów na fuzzer; trafia ona do kolumny hosta, bo z niej dziennik
+// testów liczy godziny rdzenia.
+func TestImportStationJournal(t *testing.T) {
+	dir := t.TempDir()
+	tsv := filepath.Join(dir, "journal.tsv")
+	writeTestFile(t, tsv, "2026-11-27 01:05\tabc1234\t./zipreader\tFuzzReader\t7200\t1000\tok\t3\n")
+	journal := filepath.Join(dir, "fuzzing.md")
+	if err := importJournal(tsv, journal, "M5 Pro", false); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(journal)
+	want := "| 2026-11-27 01:05 | `abc1234` | M5 Pro, procesy: 3 | `FuzzReader` (./zipreader) | 2h0m0s | 1000 | ok |\n"
+	if string(b) != want {
+		t.Errorf("journal:\n%s\nwant:\n%s", b, want)
+	}
+}
+
+// Kampania na stacji nie może przekroczyć 12 procesów (M5 Pro).
+func TestStationWorkerLimit(t *testing.T) {
+	fz := []fuzzer{{"./a", "FuzzA"}, {"./b", "FuzzB"}, {"./c", "FuzzC"}, {"./d", "FuzzD"}}
+	if err := station(t.TempDir(), t.TempDir(), fz, 375, 4); err == nil || !strings.Contains(err.Error(), "at most 12") {
+		t.Errorf("4 × 4 workers: err = %v, want the limit", err)
+	}
+}
+
 // Skrypt stacji buduje binarki z instrumentacją pokrycia, uruchamia wszystkie fuzzery naraz i nie uznaje
 // przebiegu bez instrumentacji.
 func TestStationScript(t *testing.T) {
-	s := stationScript("abc1234", []fuzzer{{"./zipreader", "FuzzReader"}, {"./internal/inflate", "FuzzInflate"}})
+	s := stationScript("abc1234", []fuzzer{{"./zipreader", "FuzzReader"}, {"./internal/inflate", "FuzzInflate"}}, 375, 3)
 	for _, want := range []string{
 		"#!/bin/sh\n",
 		"COMMIT=abc1234\n",
@@ -129,6 +154,9 @@ func TestStationScript(t *testing.T) {
 		`-test.fuzzcachedir "$CACHE/$3"`,
 		"corpus at start",
 		"corpus at end",
+		"PER=${1:-375}\n",
+		"PAR=${2:-3}\n",
+		`"$RESULT" "$PAR" >> "$WORK/journal.tsv"`,
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("run.sh lacks %q", want)

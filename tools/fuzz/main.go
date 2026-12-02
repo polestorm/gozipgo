@@ -13,6 +13,7 @@
 //	go -C tools/fuzz run . -root ../.. -list                    # tylko lista fuzzerów
 //	go -C tools/fuzz run . -root ../.. -pack ../../out/fuzzpack # paczka dla serwera bez Go (pack.go)
 //	go -C tools/fuzz run . -root ../.. -station ../../out/station # run.sh dla stacji z Go: wszystkie fuzzery naraz
+//	go -C tools/fuzz run . -root ../.. -station ../../out/station -parallel 1 # to samo na M6 (najwyżej 6 procesów)
 //	go -C tools/fuzz run . -root ../.. -import journal.tsv      # wiersze z dziennika serwera do docs/fuzzing.md
 //	go -C tools/fuzz run . -root ../.. -duration 3h             # wszystkie fuzzery, łącznie 3 h (lokalnie: patrz niżej)
 //	go -C tools/fuzz run . -root ../.. -duration 21h -rounds 3  # trzy rundy po 7 h
@@ -124,7 +125,18 @@ func main() {
 		fail(fmt.Errorf("no fuzzers selected"))
 	}
 	if *stationDir != "" {
-		if err := station(*root, *stationDir, fuzzers); err != nil {
+		// Bez jawnych -duration i -parallel: kampania K5 jak na b031405 (25 h łącznie, 3 procesy na fuzzer).
+		set := map[string]bool{}
+		flag.Visit(func(f *flag.Flag) { set[f.Name] = true })
+		total, workers := 25*time.Hour, 3
+		if set["duration"] {
+			total = *duration
+		}
+		if set["parallel"] {
+			workers = *parallel
+		}
+		minutes := int(total / time.Duration(len(fuzzers)) / time.Minute)
+		if err := station(*root, *stationDir, fuzzers, minutes, workers); err != nil {
 			fail(err)
 		}
 		return

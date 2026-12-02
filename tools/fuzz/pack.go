@@ -330,7 +330,7 @@ LC_ALL=C awk -F '\t' -v c="$COMMIT" '$2 == c { s += $5; e += $6; n++; if ($7 != 
 // stationScript zwraca run.sh dla stacji z narzędziami Go (docs/fuzzing.md): źródła commita leżą w src/ obok
 // skryptu (git archive), binarki powstają na miejscu z instrumentacją pokrycia, a wszystkie fuzzery biegną
 // jednocześnie, każdy przez ten sam czas. Dziennik ma ten sam układ co w paczce dla serwera bez Go.
-func stationScript(commit string, fuzzers []fuzzer) string {
+func stationScript(commit string, fuzzers []fuzzer, minutes, workers int) string {
 	var list, start strings.Builder
 	for _, f := range fuzzers {
 		dir := path.Clean(strings.TrimPrefix(f.pkg, "./"))
@@ -340,22 +340,23 @@ func stationScript(commit string, fuzzers []fuzzer) string {
 	return `#!/bin/sh
 # Kampania fuzzingu gozipgo na stacji z Go (docs/fuzzing.md). Commit: ` + commit + `
 #
-# Użycie: ./run.sh [MINUTY_NA_FUZZER] [WORKERY_NA_FUZZER]   (domyślnie 375 min i 3 procesy; ` + strconv.Itoa(len(fuzzers)) + ` fuzzery naraz)
+# Użycie: ./run.sh [MINUTY_NA_FUZZER] [PROCESY_NA_FUZZER]   (domyślnie ` + strconv.Itoa(minutes) + ` min i ` + strconv.Itoa(workers) + ` proc.; ` + strconv.Itoa(len(fuzzers)) + ` fuzzery naraz)
 #         przez wspólną kolejkę stacji: ~/fuzz/queue.sh ~/fuzz/gozipgo/` + commit + `
 #
 # Źródła commita leżą w src/ obok skryptu. Wszystkie fuzzery biegną jednocześnie, więc do K5 liczy się suma ich
-# czasów, a kampania trwa tyle, ile jeden fuzzer. Liczba fuzzerów razy liczba procesów nie może przekraczać liczby rdzeni.
+# czasów, a kampania trwa tyle, ile jeden fuzzer. Liczba fuzzerów razy liczba procesów: najwyżej 12 na M5 Pro
+# i 6 na M6 (reguła globalna); wartości domyślne ustawia tools/fuzz -station -parallel.
 # Korpus fuzzerów jest wspólny dla kolejnych kampanii projektu: $CACHE/<Fuzzer> (domyślnie ~/fuzz/cache/gozipgo,
 # decyzja właściciela z 2026-12-01). Jego rozmiar na starcie i na końcu trafia do run.log i do docs/fuzzing.md.
-# Dziennik: work/journal.tsv (data, commit, pakiet, fuzzer, sekundy, wykonania, wynik); pełne wyjście: work/logs/.
+# Dziennik: work/journal.tsv (data, commit, pakiet, fuzzer, sekundy, wykonania, wynik, procesy); pełne wyjście: work/logs/.
 # Wejście łamiące niezmiennik Go zapisuje w src/<pakiet>/testdata/fuzz/<Fuzzer>/ — skopiuj je do repozytorium.
 set -u
 COMMIT=` + commit + `
 BASE=$(cd "$(dirname "$0")" && pwd)
 WORK=$BASE/work
 CACHE=${CACHE:-$HOME/fuzz/cache/gozipgo}
-PER=${1:-375}
-PAR=${2:-3}
+PER=${1:-` + strconv.Itoa(minutes) + `}
+PAR=${2:-` + strconv.Itoa(workers) + `}
 say() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
 mkdir -p "$WORK/logs" "$CACHE" "$BASE/bin"
 corpus() { for F in $(printf '%s' "$LIST" | awk '{ print $3 }'); do printf ' %s=%s' "$F" "$(find "$CACHE/$F" -type f 2>/dev/null | wc -l | tr -d ' ')"; done; }
@@ -385,7 +386,7 @@ one() { # DIR BIN NAME
     INPUT=$(sed -n 's/.*Failing input written to \([^ ]*\).*/\1/p' "$LOG" | tail -n 1)
     RESULT="FAIL rc=$RC ${INPUT:+input=$1/$INPUT} log=$LOG"
   fi
-  printf '%s\t%s\t./%s\t%s\t%s\t%s\t%s\n' "$STAMP" "$COMMIT" "$1" "$3" "$SECS" "$EXECS" "$RESULT" >> "$WORK/journal.tsv"
+  printf '%s\t%s\t./%s\t%s\t%s\t%s\t%s\t%s\n' "$STAMP" "$COMMIT" "$1" "$3" "$SECS" "$EXECS" "$RESULT" "$PAR" >> "$WORK/journal.tsv"
   say "$3: ${SECS}s, $EXECS execs, $RESULT"
 }
 ` + start.String() + `wait
@@ -396,9 +397,19 @@ LC_ALL=C awk -F '\t' -v c="$COMMIT" '$2 == c { s += $5; e += $6; n++; if ($7 != 
 `
 }
 
+// maxStationWorkers to najwyższa suma procesów kampanii na stacji M5 Pro (reguła globalna; na M6 6).
+const maxStationWorkers = 12
+
 // station zapisuje run.sh dla stacji z Go. Commit musi być czysty: stacja dostaje źródła przez git archive,
 // więc niezatwierdzone zmiany i tak by na nią nie trafiły.
-func station(root, dir string, fuzzers []fuzzer) error {
+func station(root, dir string, fuzzers []fuzzer, minutes, workers int) error {
+	if n := len(fuzzers) * workers; n > maxStationWorkers {
+		return fmt.Errorf("%d fuzzers × %d workers = %d processes; a campaign may use at most %d (M5 Pro), 6 on M6: lower -parallel",
+			len(fuzzers), workers, n, maxStationWorkers)
+	}
+	if minutes < 1 {
+		return fmt.Errorf("%d min per fuzzer is too short", minutes)
+	}
 	commit, modified := gitState(root)
 	if modified {
 		return fmt.Errorf("uncommitted changes: the station gets the sources of commit %s by git archive, commit first", commit)
@@ -406,7 +417,7 @@ func station(root, dir string, fuzzers []fuzzer) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(dir, "run.sh"), []byte(stationScript(commit, fuzzers)), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "run.sh"), []byte(stationScript(commit, fuzzers, minutes, workers)), 0o755); err != nil {
 		return err
 	}
 	fmt.Printf("script: %s (commit %s)\nstation directory: ~/fuzz/gozipgo/%s/ with the sources in src/ (git archive %s)\n",
@@ -447,6 +458,12 @@ func importJournal(src, journal, host string, blind bool) error {
 			r.detail = cols[6]
 		}
 		r.host, r.blind = host, blind
+		if len(cols) > 7 {
+			// dziennik stacji podaje liczbę procesów na fuzzer: z niej dziennik testów liczy godziny rdzenia
+			if n, err := strconv.Atoi(cols[7]); err == nil && n > 0 {
+				r.host += fmt.Sprintf(", procesy: %d", n)
+			}
+		}
 		rs = append(rs, r)
 	}
 	if err := sc.Err(); err != nil {

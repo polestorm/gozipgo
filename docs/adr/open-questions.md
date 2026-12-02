@@ -54,3 +54,10 @@ z 2026-11-26: dekompresja własna), 3, 9 i 12 (ADR 0003 pkt 6–9, potwierdzona 
     (ADR 0002 pkt 13).
 12. **Odczyt równoległy.** `io.ReaderAt` pozwala otwierać wiele wpisów naraz. Rekomendacja: `Open` bezpieczne
     przy równoległym użyciu jednego czytnika (limit łączny liczony atomowo), z testem pod `-race`.
+13. **K5 w godzinach rdzenia.** Reguła globalna z 2026-12-01 liczy fuzzing w godzinach rdzenia osobno dla każdego
+    fuzzera (24 h to np. 6 h przy 4 procesach); K5 i `tools/evidence` liczą sumę czasów zegarowych wszystkich
+    fuzzerów (24 h łącznie). Kampania na `b031405`: 25 h zegarowo łącznie, 18,75 h rdzenia na fuzzer, 75 h rdzenia
+    łącznie. Warianty: (a) bez zmian; (b) 24 h rdzenia łącznie (słabsze od dzisiejszego); (c) 24 h rdzenia na
+    każdy fuzzer, co na M5 Pro przy 3 procesach daje kampanię 8 h zamiast 6 h 15 min. Rekomendacja: (c), bo
+    zrównuje K5 z regułą rodziny i daje każdemu fuzzerowi pełną dobę pracy na rdzeniu; wymaga zmiany ADR 0001,
+    `tools/evidence` (liczba procesów z kolumny hosta) i domyślnego czasu `tools/fuzz -station`.

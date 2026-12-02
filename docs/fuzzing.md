@@ -6,15 +6,18 @@ tu jeden wiersz.
 
 ## Gdzie wolno uruchamiać
 
-1. **Mac mini „M5 Pro”** (Apple M5 Pro, 15 rdzeni, 24 GB, darwin/arm64, z Go; od 2026-11-30): wybór domyślny.
-   Stacja dostaje źródła commita przez `git archive` do `~/fuzz/gozipgo/<commit>/src`, buduje binarki na miejscu
-   i uruchamia wszystkie fuzzery jednocześnie, każdy przez ten sam czas (`run.sh` z `tools/fuzz -station`).
-   Zlecenie przez wspólną kolejkę stacji `~/fuzz/queue.sh`: jedna kampania naraz dla wszystkich projektów,
-   `-test.parallel` najwyżej 10.
-2. **Synology „StormSyn”** (DS224+, x86_64, 4 rdzenie Celeron J4125): gdy stacja jest niedostępna albo przebieg ma
-   biec na linux/amd64. Na serwerze nie ma Go: paczkę z binarkami buduje `tools/fuzz -pack`, trafia ona do
-   `~/fuzz/gozipgo/<commit>/` i jest zlecana przez `~/fuzz/queue.sh` (`-test.parallel` najwyżej 4); fuzzery biegną
-   kolejno.
+1. **Mac mini „M5 Pro”** (Apple M5 Pro, 15 rdzeni, 24 GB, darwin/arm64, z Go; od 2026-11-30) i **Mac mini „M6”**
+   (Apple M6, 12 rdzeni, 16 GB, darwin/arm64, z Go; od 2026-12-01): stacje do kampanii. Przed zleceniem `fuzzboard`
+   (skrypt na Macu właściciela) pokazuje, co biegnie na każdej stacji; zlecamy tam, gdzie kampania skończy się
+   wcześniej, a wolna stacja ma pierwszeństwo przed kolejką na szybszej. Stacja dostaje źródła commita przez
+   `git archive` do `~/fuzz/gozipgo/<commit>/src`, buduje binarki na miejscu i uruchamia wszystkie fuzzery
+   jednocześnie, każdy przez ten sam czas (`run.sh` z `tools/fuzz -station`). Zlecenie przez kolejkę stacji
+   `~/fuzz/queue.sh`: jedna kampania naraz dla wszystkich projektów, suma procesów kampanii najwyżej 12 na M5 Pro
+   (domyślnie 4 fuzzery po 3) i 6 na M6 (`-parallel 1`: 4 fuzzery po 1).
+2. **Synology „StormSyn”** (DS224+, x86_64, 4 rdzenie Celeron J4125): gdy obie stacje są niedostępne albo przebieg
+   ma biec na linux/amd64; nie służy do skracania kolejek. Na serwerze nie ma Go: paczkę z binarkami buduje
+   `tools/fuzz -pack`, trafia ona do `~/fuzz/gozipgo/<commit>/` i jest zlecana przez `~/fuzz/queue.sh`
+   (`-test.parallel` najwyżej 4); fuzzery biegną kolejno.
 3. **Mac właściciela tylko w nocy (00:00–07:00) i na zasilaniu sieciowym**, z `-fuzztime` dobranym tak, żeby skończyć
    przed 07:00.
 4. W pozostałych przypadkach kampania czeka w kolejce.
@@ -37,19 +40,29 @@ zaczyna się od `gathering baseline coverage`.
 
 ## Jak liczymy czas
 
-K5 liczy **sumę czasów zegarowych fuzzerów**, nie rdzeniogodziny: cztery fuzzery po 6 h 15 min to 25 h niezależnie
-od tego, czy biegły kolejno (Synology), czy jednocześnie na osobnych rdzeniach (stacja; kampania trwa wtedy
-6 h 15 min). Liczba procesów na fuzzer nie mnoży czasu. Liczba fuzzerów razy liczba procesów nie przekracza liczby
-rdzeni maszyny. Każdy wiersz podaje host, sprzęt, liczbę procesów i liczbę wykonań, bo godzina na szybszej maszynie
-to więcej pracy: ta sama kampania dała 3,69 mld wykonań na stacji i 2,09 mld na Synology (tam bez instrumentacji,
-która spowalnia pojedyncze wykonanie).
+K5 liczy **sumę czasów zegarowych fuzzerów**: cztery fuzzery po 6 h 15 min to 25 h niezależnie od tego, czy biegły
+kolejno (Synology), czy jednocześnie na osobnych rdzeniach (stacja; kampania trwa wtedy 6 h 15 min). Tak liczy
+`tools/evidence` i tak powstało kryterium w ADR 0001.
+
+Reguła globalna z 2026-12-01 liczy czas fuzzingu w **godzinach rdzenia, osobno dla każdego fuzzera**: czas zegarowy
+fuzzera razy liczba jego procesów, o ile każdy proces ma rdzeń dla siebie (stacje; na Synology dalej tylko zegarowo).
+Kampania na `b031405` to w tej mierze 18,75 h rdzenia na fuzzer (6 h 15 min × 3) i 75 h łącznie. Dziennik testów
+wydań [`test-log.md`](test-log.md) podaje obie miary. Czy K5 ma przejść na godziny rdzenia i czy 24 h ma dotyczyć
+każdego fuzzera osobno, rozstrzyga właściciel (pytanie 13 w `adr/open-questions.md`); do tego czasu obowiązuje suma
+czasów zegarowych.
+
+Każdy wiersz tabeli „Przebiegi” podaje host, sprzęt, liczbę procesów i liczbę wykonań, bo godzina na szybszej
+maszynie to więcej pracy: ta sama kampania dała 3,69 mld wykonań na stacji i 2,09 mld na Synology (tam bez
+instrumentacji, która spowalnia pojedyncze wykonanie). Dziennik stacji ma kolumnę z liczbą procesów, a `-import`
+dopisuje ją do kolumny hosta („procesy: 3”).
 
 ## Korpus między kampaniami
 
 Decyzja właściciela z 2026-12-01: korpus, który fuzzery budują w czasie kampanii (wejścia otwierające nowe ścieżki
 w kodzie, nie znaleziska), **zostaje na stacji i jest punktem startu następnej kampanii**, zamiast być kasowany po
 każdej. Leży w `~/fuzz/cache/gozipgo/<Fuzzer>` (`-test.fuzzcachedir`), poza katalogiem kampanii, który po imporcie
-dziennika jest usuwany. To odstępstwo od reguły globalnej, która każe czyścić korpus po kampanii.
+dziennika jest usuwany. Każda stacja ma własny korpus: kampania na M6 nie zaczyna od korpusu z M5 Pro, dlatego
+tabela niżej podaje host. To odstępstwo od reguły globalnej, która każe czyścić korpus po kampanii.
 
 - Za: kampania zaczyna od osiągniętego pokrycia, więc ta sama doba sprawdza głębiej; po zmianie kodu Go przelicza
   pokrycie każdego wejścia na nowej binarce, więc korpus zostaje ważny.
@@ -67,12 +80,13 @@ dziennika jest usuwany. To odstępstwo od reguły globalnej, która każe czyśc
 
 ```sh
 go -C tools/fuzz run . -root ../.. -list                       # fuzzery znalezione w module
-# stacja z Go (wybór domyślny): źródła commita i skrypt, potem kolejka
-go -C tools/fuzz run . -root ../.. -station ../../out/station  # out/station/run.sh; wymaga czystego drzewa
+# stacja z Go (wybór domyślny): źródła commita i skrypt, potem kolejka; najpierw fuzzboard
+go -C tools/fuzz run . -root ../.. -station ../../out/station  # out/station/run.sh dla M5 Pro (25 h łącznie, 3 procesy); czyste drzewo
+go -C tools/fuzz run . -root ../.. -station ../../out/station -parallel 1   # to samo dla M6 (4 procesy)
 git archive <commit> | ssh <stacja> 'mkdir -p ~/fuzz/gozipgo/<commit>/src && tar xf - -C ~/fuzz/gozipgo/<commit>/src'
 scp out/station/run.sh <stacja>:fuzz/gozipgo/<commit>/run.sh
 ssh <stacja> 'nohup ~/fuzz/queue.sh ~/fuzz/gozipgo/<commit> >/dev/null 2>&1 &'
-go -C tools/fuzz run . -root ../.. -import journal.tsv -host "<host i sprzęt, liczba procesów>"
+go -C tools/fuzz run . -root ../.. -import journal.tsv -host "<host i sprzęt>"   # procesy dopisze z dziennika
 # serwer bez Go
 go -C tools/fuzz run . -root ../.. -pack ../../out/fuzzpack    # binarki linux/amd64, run.sh, out/fuzzpack.tar.gz
 tar czf - -C out/fuzzpack . | ssh <serwer> 'mkdir -p ~/fuzz/gozipgo/<commit> && tar xzf - -C ~/fuzz/gozipgo/<commit>'
