@@ -12,8 +12,8 @@
 //
 //	go -C tools/fuzz run . -root ../.. -list                    # tylko lista fuzzerów
 //	go -C tools/fuzz run . -root ../.. -pack ../../out/fuzzpack # paczka dla serwera bez Go (pack.go)
-//	go -C tools/fuzz run . -root ../.. -station ../../out/station # run.sh dla stacji z Go: wszystkie fuzzery naraz
-//	go -C tools/fuzz run . -root ../.. -station ../../out/station -parallel 1 # to samo na M6 (najwyżej 6 procesów)
+//	go -C tools/fuzz run . -root ../.. -station ../../out/station # run.sh dla stacji z Go: wszystkie fuzzery naraz, każdy 24 h rdzenia (8 h × 3)
+//	go -C tools/fuzz run . -root ../.. -station ../../out/station -parallel 1 # to samo na M6 (najwyżej 6 procesów: 24 h × 1)
 //	go -C tools/fuzz run . -root ../.. -import journal.tsv      # wiersze z dziennika serwera do docs/fuzzing.md
 //	go -C tools/fuzz run . -root ../.. -duration 3h             # wszystkie fuzzery, łącznie 3 h (lokalnie: patrz niżej)
 //	go -C tools/fuzz run . -root ../.. -duration 21h -rounds 3  # trzy rundy po 7 h
@@ -70,7 +70,7 @@ var (
 
 func main() {
 	root := flag.String("root", ".", "repository root")
-	duration := flag.Duration("duration", 24*time.Hour, "total fuzzing time across all fuzzers and rounds")
+	duration := flag.Duration("duration", 24*time.Hour, "total fuzzing time across all fuzzers and rounds; with -station: core-hours per fuzzer (default 24h)")
 	rounds := flag.Int("rounds", 1, "number of rounds; each round runs every fuzzer once")
 	only := flag.String("only", "", "regular expression selecting fuzzers by name")
 	parallel := flag.Int("parallel", min(4, max(1, runtime.NumCPU()-2)), "fuzzing workers per fuzzer (-parallel of go test); at most 4 on the shared server")
@@ -125,17 +125,18 @@ func main() {
 		fail(fmt.Errorf("no fuzzers selected"))
 	}
 	if *stationDir != "" {
-		// Bez jawnych -duration i -parallel: kampania K5 jak na b031405 (25 h łącznie, 3 procesy na fuzzer).
+		// Na stacji -duration to godziny rdzenia na każdy fuzzer (K5, ADR 0009): bez flag 24 h przy 3 procesach,
+		// czyli 8 h zegarowo. Każdy proces ma rdzeń dla siebie, więc procesy dzielą czas bez spowalniania się.
 		set := map[string]bool{}
 		flag.Visit(func(f *flag.Flag) { set[f.Name] = true })
-		total, workers := 25*time.Hour, 3
+		core, workers := 24*time.Hour, 3
 		if set["duration"] {
-			total = *duration
+			core = *duration
 		}
 		if set["parallel"] {
-			workers = *parallel
+			workers = max(1, *parallel)
 		}
-		minutes := int(total / time.Duration(len(fuzzers)) / time.Minute)
+		minutes := int((core + time.Duration(workers)*time.Minute - 1) / time.Duration(workers) / time.Minute)
 		if err := station(*root, *stationDir, fuzzers, minutes, workers); err != nil {
 			fail(err)
 		}

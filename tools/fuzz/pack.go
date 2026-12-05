@@ -322,8 +322,8 @@ printf '%s' "$LIST" | while read -r DIR BIN NAME; do
   say "$NAME: ${SECS}s, $EXECS execs, $RESULT"
 done
 echo "summary (journal $WORK/journal.tsv):"
-LC_ALL=C awk -F '\t' -v c="$COMMIT" '$2 == c { s += $5; e += $6; n++; if ($7 != "ok") f++ }
-  END { printf "  %d runs, %.1f h, %d execs, %d failure(s)\n", n, s / 3600, e, f; exit (f > 0) }' "$WORK/journal.tsv"
+LC_ALL=C awk -F '\t' -v c="$COMMIT" '$2 == c { s += $5; k += $5 * ($8 > 0 ? $8 : 1); e += $6; n++; if ($7 != "ok") f++ }
+  END { printf "  %d runs, %.1f h wall-clock, %.1f core-h, %d execs, %d failure(s)\n", n, s / 3600, k / 3600, e, f; exit (f > 0) }' "$WORK/journal.tsv"
 `
 }
 
@@ -343,9 +343,10 @@ func stationScript(commit string, fuzzers []fuzzer, minutes, workers int) string
 # Użycie: ./run.sh [MINUTY_NA_FUZZER] [PROCESY_NA_FUZZER]   (domyślnie ` + strconv.Itoa(minutes) + ` min i ` + strconv.Itoa(workers) + ` proc.; ` + strconv.Itoa(len(fuzzers)) + ` fuzzery naraz)
 #         przez wspólną kolejkę stacji: ~/fuzz/queue.sh ~/fuzz/gozipgo/` + commit + `
 #
-# Źródła commita leżą w src/ obok skryptu. Wszystkie fuzzery biegną jednocześnie, więc do K5 liczy się suma ich
-# czasów, a kampania trwa tyle, ile jeden fuzzer. Liczba fuzzerów razy liczba procesów: najwyżej 12 na M5 Pro
-# i 6 na M6 (reguła globalna); wartości domyślne ustawia tools/fuzz -station -parallel.
+# Źródła commita leżą w src/ obok skryptu. Wszystkie fuzzery biegną jednocześnie, a kampania trwa tyle, ile jeden
+# fuzzer. K5 liczy godziny rdzenia każdego fuzzera (ADR 0009): minuty razy procesy, 24 h na fuzzer. Liczba fuzzerów
+# razy liczba procesów: najwyżej 12 na M5 Pro i 6 na M6 (reguła globalna); wartości domyślne ustawia
+# tools/fuzz -station (-duration w godzinach rdzenia na fuzzer, -parallel).
 # Korpus fuzzerów jest wspólny dla kolejnych kampanii projektu: $CACHE/<Fuzzer> (domyślnie ~/fuzz/cache/gozipgo,
 # decyzja właściciela z 2026-12-01). Jego rozmiar na starcie i na końcu trafia do run.log i do docs/fuzzing.md.
 # Dziennik: work/journal.tsv (data, commit, pakiet, fuzzer, sekundy, wykonania, wynik, procesy); pełne wyjście: work/logs/.
@@ -361,7 +362,7 @@ say() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
 mkdir -p "$WORK/logs" "$CACHE" "$BASE/bin"
 corpus() { for F in $(printf '%s' "$LIST" | awk '{ print $3 }'); do printf ' %s=%s' "$F" "$(find "$CACHE/$F" -type f 2>/dev/null | wc -l | tr -d ' ')"; done; }
 LIST='` + list.String() + `'
-say "gozipgo fuzz: ` + strconv.Itoa(len(fuzzers)) + ` fuzzers x $PER min concurrently, $PAR workers each, $(uname -s)-$(uname -m), commit $COMMIT, $(go version)"
+say "gozipgo fuzz: ` + strconv.Itoa(len(fuzzers)) + ` fuzzers x $PER min concurrently, $PAR workers each ($((PER * PAR / 60)) core-h per fuzzer), $(uname -s)-$(uname -m), commit $COMMIT, $(go version)"
 say "corpus at start ($CACHE):$(corpus)"
 printf '%s' "$LIST" | while read -r DIR BIN NAME; do
   [ -n "$NAME" ] || continue
@@ -392,8 +393,8 @@ one() { # DIR BIN NAME
 ` + start.String() + `wait
 say "corpus at end ($CACHE):$(corpus)"
 echo "summary (journal $WORK/journal.tsv):"
-LC_ALL=C awk -F '\t' -v c="$COMMIT" '$2 == c { s += $5; e += $6; n++; if ($7 != "ok") f++ }
-  END { printf "  %d runs, %.1f h, %d execs, %d failure(s)\n", n, s / 3600, e, f; exit (f > 0) }' "$WORK/journal.tsv"
+LC_ALL=C awk -F '\t' -v c="$COMMIT" '$2 == c { s += $5; k += $5 * ($8 > 0 ? $8 : 1); e += $6; n++; if ($7 != "ok") f++ }
+  END { printf "  %d runs, %.1f h wall-clock, %.1f core-h, %d execs, %d failure(s)\n", n, s / 3600, k / 3600, e, f; exit (f > 0) }' "$WORK/journal.tsv"
 `
 }
 

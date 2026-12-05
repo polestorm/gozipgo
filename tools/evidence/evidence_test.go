@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -212,6 +213,36 @@ func TestFormatInventory(t *testing.T) {
 	}
 }
 
+// Godziny rdzenia (ADR 0009): na stacji czas zegarowy razy liczba procesów, na Synology i bez liczby procesów
+// tylko zegarowo.
+//
+// REQ: EVD-003
+func TestFuzzCoreHours(t *testing.T) {
+	for _, c := range []struct {
+		host string
+		proc int
+		core time.Duration
+	}{
+		{"Mac mini M5 Pro (darwin/arm64, 15 rdzeni), 3 procesy na fuzzer, cztery fuzzery jednocześnie", 3, 6 * time.Hour},
+		{"Mac mini M6, procesy: 2", 2, 4 * time.Hour},
+		{"Synology StormSyn (DS224+, Celeron J4125, 4 rdzenie), 3 procesy", 3, 2 * time.Hour},
+		{"lokalnie (darwin/arm64, 10 rdzeni)", 0, 2 * time.Hour},
+	} {
+		if p, core := coreTime(c.host, 2*time.Hour); p != c.proc || core != c.core {
+			t.Errorf("%q: %d processes, %v; want %d, %v", c.host, p, core, c.proc, c.core)
+		}
+	}
+	root := t.TempDir()
+	writeFiles(t, root, map[string]string{
+		"a/a_test.go":                "package a\n\nfunc FuzzB(f *testing.F) {}\nfunc FuzzA(f *testing.F) {}\n",
+		"tools/x/x_test.go":          "package x\n\nfunc FuzzTool(f *testing.F) {}\n",
+		"a/testdata/fuzz/FuzzA/z.go": "func FuzzData(f *testing.F) {}\n",
+	})
+	if got := discoverFuzzers(root); !slices.Equal(got, []string{"FuzzA", "FuzzB"}) {
+		t.Errorf("fuzzers %v", got)
+	}
+}
+
 // REQ: EVD-003
 func TestFuzzHoursCountOnlyCleanRunsOfTheCandidate(t *testing.T) {
 	root := fakeRepo(t)
@@ -225,7 +256,7 @@ func TestFuzzHoursCountOnlyCleanRunsOfTheCandidate(t *testing.T) {
 	}
 	// Kandydatem jest abc1234: liczy się tylko czysty przebieg z wynikiem ok; błąd na innym kodzie nie szkodzi.
 	total, failures := countFuzzHours(runs, func(c string) bool { return c == "abc1234" })
-	if total != 15*time.Minute+3*time.Second || failures != 0 {
+	if len(total) != 1 || total["FuzzA"] != 15*time.Minute+3*time.Second || failures != 0 {
 		t.Errorf("counted %v, failures %d; rows %+v", total, failures, runs)
 	}
 	if !runs[0].Counted || !runs[1].Dirty || runs[1].Counted || runs[2].Counted || runs[2].Failure || runs[3].Counted {
@@ -233,7 +264,7 @@ func TestFuzzHoursCountOnlyCleanRunsOfTheCandidate(t *testing.T) {
 	}
 	// Gdy błąd dotyczy kodu kandydata, licznik się zeruje, a K5 nie jest spełnione.
 	total, failures = countFuzzHours(runs, func(string) bool { return true })
-	if total != 0 || failures != 1 || runs[0].Counted || !runs[2].Failure {
+	if len(total) != 0 || failures != 1 || runs[0].Counted || !runs[2].Failure {
 		t.Errorf("with a failure on the candidate: %v, %d, %+v", total, failures, runs)
 	}
 	// Dziennik bez przebiegów (stan sprzed pierwszej kampanii) to zero godzin, nie błąd.
@@ -306,7 +337,8 @@ func TestCriteriaFromInputs(t *testing.T) {
 		pass(pkgReader, "TestLargeArchive"),
 		pass(pkgReader, "TestDeterministic"),
 	)
-	in := Inputs{Runs: []*TestRun{run}, Inventory: inventory, DataVerify: DataVerify{OK: true}, FuzzHours: 25 * time.Hour,
+	in := Inputs{Runs: []*TestRun{run}, Inventory: inventory, DataVerify: DataVerify{OK: true}, Fuzzers: []string{"FuzzA", "FuzzB"},
+		FuzzCore:    map[string]time.Duration{"FuzzA": 25 * time.Hour, "FuzzB": 24 * time.Hour},
 		Differences: []DiffSection{{Title: "Korpus zgodności: wyjątki (K2)", Rows: 1}},
 		Traces:      []Trace{{Requirement: accepted, Result: "pass"}},
 		Measurement: &DocMeasurement{Date: "2026-12-05", Commit: "def5678", Values: map[string]string{
@@ -375,8 +407,13 @@ func TestCriteriaFromInputs(t *testing.T) {
 	if s := change(func(in *Inputs) { in.Differences = nil }); s["K2"] != "not_met" {
 		t.Errorf("corpus exception not described in differences.md: K2 %s", s["K2"])
 	}
-	if s := change(func(in *Inputs) { in.FuzzHours = 23 * time.Hour }); s["K5"] != "pending" {
-		t.Errorf("23 h of fuzzing: K5 %s", s["K5"])
+	if s := change(func(in *Inputs) {
+		in.FuzzCore = map[string]time.Duration{"FuzzA": 40 * time.Hour, "FuzzB": 23 * time.Hour}
+	}); s["K5"] != "pending" {
+		t.Errorf("23 core-hours on one fuzzer: K5 %s", s["K5"])
+	}
+	if s := change(func(in *Inputs) { in.FuzzCore = map[string]time.Duration{"FuzzA": 48 * time.Hour} }); s["K5"] != "pending" {
+		t.Errorf("a fuzzer without runs: K5 %s", s["K5"])
 	}
 	if s := change(func(in *Inputs) { in.FuzzFailures = 1 }); s["K5"] != "not_met" {
 		t.Errorf("fuzzing failure: K5 %s", s["K5"])

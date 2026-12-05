@@ -23,6 +23,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -144,7 +145,12 @@ func build(root string, now time.Time) (*Evidence, map[string][]byte, error) {
 
 	journal, _ := os.ReadFile(filepath.Join(root, "docs", "fuzzing.md"))
 	fuzz := parseFuzzJournal(string(journal))
-	in.FuzzHours, in.FuzzFailures = countFuzzHours(fuzz, func(c string) bool { return sameLibrary(root, commit, c) })
+	in.FuzzCore, in.FuzzFailures = countFuzzHours(fuzz, func(c string) bool { return sameLibrary(root, commit, c) })
+	in.Fuzzers = discoverFuzzers(root)
+	coreHours := map[string]float64{}
+	for n, d := range in.FuzzCore {
+		coreHours[n] = math.Round(d.Hours()*100) / 100
+	}
 
 	testingDoc, _ := os.ReadFile(filepath.Join(root, "docs", "testing.md"))
 	in.Measurement = parseMeasurements(string(testingDoc))
@@ -178,7 +184,7 @@ func build(root string, now time.Time) (*Evidence, map[string][]byte, error) {
 		InventoryProblems:   invProblems,
 		Ratchets:            ratchets,
 		Fuzz:                fuzz,
-		FuzzHours:           in.FuzzHours.Hours(),
+		FuzzCoreHours:       coreHours,
 		Measurement:         in.Measurement,
 		Sources:             sources,
 		SourcesSHA:          sourcesSHA,

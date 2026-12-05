@@ -13,7 +13,7 @@ tu jeden wiersz.
    `git archive` do `~/fuzz/gozipgo/<commit>/src`, buduje binarki na miejscu i uruchamia wszystkie fuzzery
    jednocześnie, każdy przez ten sam czas (`run.sh` z `tools/fuzz -station`). Zlecenie przez kolejkę stacji
    `~/fuzz/queue.sh`: jedna kampania naraz dla wszystkich projektów, suma procesów kampanii najwyżej 12 na M5 Pro
-   (domyślnie 4 fuzzery po 3) i 6 na M6 (`-parallel 1`: 4 fuzzery po 1).
+   (domyślnie 4 fuzzery po 3, 8 h) i 6 na M6 (`-parallel 1`: 4 fuzzery po 1).
 2. **Synology „StormSyn”** (DS224+, x86_64, 4 rdzenie Celeron J4125): gdy obie stacje są niedostępne albo przebieg
    ma biec na linux/amd64; nie służy do skracania kolejek. Na serwerze nie ma Go: paczkę z binarkami buduje
    `tools/fuzz -pack`, trafia ona do `~/fuzz/gozipgo/<commit>/` i jest zlecana przez `~/fuzz/queue.sh`
@@ -40,16 +40,16 @@ zaczyna się od `gathering baseline coverage`.
 
 ## Jak liczymy czas
 
-K5 liczy **sumę czasów zegarowych fuzzerów**: cztery fuzzery po 6 h 15 min to 25 h niezależnie od tego, czy biegły
-kolejno (Synology), czy jednocześnie na osobnych rdzeniach (stacja; kampania trwa wtedy 6 h 15 min). Tak liczy
-`tools/evidence` i tak powstało kryterium w ADR 0001.
+K5 liczy **godziny rdzenia osobno dla każdego fuzzera** (ADR 0009, decyzja właściciela z 2026-12-04, zgodna
+z regułą globalną): każdy fuzzer potrzebuje 24 h rdzenia na kodzie kandydata. Na stacjach każdy proces ma rdzeń dla
+siebie i żaden nie spowalnia drugiego, więc czas fuzzera wolno podzielić między rdzenie: 24 h przy jednym procesie,
+12 h przy dwóch, 8 h przy trzech. Domyślna kampania `tools/fuzz -station` to cztery fuzzery po 8 h i 3 procesy
+(12 procesów na M5 Pro); na M6 `-parallel 1`, czyli 24 h zegarowo. Na Synology liczymy tylko zegarowo, tak samo
+wiersze bez podanej liczby procesów. `tools/evidence` bierze liczbę procesów z kolumny hosta.
 
-Reguła globalna z 2026-12-01 liczy czas fuzzingu w **godzinach rdzenia, osobno dla każdego fuzzera**: czas zegarowy
-fuzzera razy liczba jego procesów, o ile każdy proces ma rdzeń dla siebie (stacje; na Synology dalej tylko zegarowo).
-Kampania na `b031405` to w tej mierze 18,75 h rdzenia na fuzzer (6 h 15 min × 3) i 75 h łącznie. Dziennik testów
-wydań [`test-log.md`](test-log.md) podaje obie miary. Czy K5 ma przejść na godziny rdzenia i czy 24 h ma dotyczyć
-każdego fuzzera osobno, rozstrzyga właściciel (pytanie 13 w `adr/open-questions.md`); do tego czasu obowiązuje suma
-czasów zegarowych.
+Do 2026-12-03 K5 liczyło sumę czasów zegarowych wszystkich fuzzerów (24 h łącznie). Kampania na `b031405`, na
+której wydano v0.2.0, spełniała tamtą miarę (25 h); w nowej ma 18,75 h rdzenia na fuzzer (6 h 15 min × 3) i 75 h
+łącznie. Dziennik testów wydań [`test-log.md`](test-log.md) podaje obie miary.
 
 Każdy wiersz tabeli „Przebiegi” podaje host, sprzęt, liczbę procesów i liczbę wykonań, bo godzina na szybszej
 maszynie to więcej pracy: ta sama kampania dała 3,69 mld wykonań na stacji i 2,09 mld na Synology (tam bez
@@ -81,8 +81,9 @@ tabela niżej podaje host. To odstępstwo od reguły globalnej, która każe czy
 ```sh
 go -C tools/fuzz run . -root ../.. -list                       # fuzzery znalezione w module
 # stacja z Go (wybór domyślny): źródła commita i skrypt, potem kolejka; najpierw fuzzboard
-go -C tools/fuzz run . -root ../.. -station ../../out/station  # out/station/run.sh dla M5 Pro (25 h łącznie, 3 procesy); czyste drzewo
-go -C tools/fuzz run . -root ../.. -station ../../out/station -parallel 1   # to samo dla M6 (4 procesy)
+go -C tools/fuzz run . -root ../.. -station ../../out/station  # out/station/run.sh dla M5 Pro (24 h rdzenia na fuzzer: 8 h × 3); czyste drzewo
+go -C tools/fuzz run . -root ../.. -station ../../out/station -parallel 1   # to samo dla M6 (24 h × 1, 4 procesy)
+go -C tools/fuzz run . -root ../.. -station ../../out/station -duration 5h15m   # dopełnienie: 5,25 h rdzenia na fuzzer (1 h 45 min × 3)
 git archive <commit> | ssh <stacja> 'mkdir -p ~/fuzz/gozipgo/<commit>/src && tar xf - -C ~/fuzz/gozipgo/<commit>/src'
 scp out/station/run.sh <stacja>:fuzz/gozipgo/<commit>/run.sh
 ssh <stacja> 'nohup ~/fuzz/queue.sh ~/fuzz/gozipgo/<commit> >/dev/null 2>&1 &'
@@ -102,6 +103,10 @@ są w kopii roboczej).
 
 Do K5 liczą się wiersze tabeli „Przebiegi” z wynikiem „ok”, z czystego drzewa, na commicie kandydata albo na
 commicie o tym samym kodzie biblioteki; wiersz z awarią na kodzie kandydata zeruje licznik (`tools/evidence`).
+Awaria samego fuzzera (proces roboczy Go ginie bez śladu w bibliotece, a zapisane wejście przechodzi) nie zeruje
+licznika, ale tylko z decyzją właściciela zapisaną w wierszu: pierwszy taki przypadek to próbny przebieg na pgx1
+z 2026-12-04. Od 2026-12-05 zadania z `fuzzboard/mkjob.sh` dopisują do dziennika fuzzera stderr procesów
+roboczych, więc następna taka awaria przyjdzie ze stosem.
 
 Uwaga z etapu 1: przy krótkim przebiegu `go test -fuzz` z domyślnym `-fuzzminimizetime` (60 s) oba wątki potrafią
 stanąć na minimalizacji nowego wejścia i licznik wykonań pokazuje 0/s; to nie zawieszenie czytnika. Krótkie
@@ -168,3 +173,12 @@ wycofano z kolejki przed startem z tego samego powodu.
 | 2026-11-30 22:02 | `b031405` | Mac mini M5 Pro (darwin/arm64, 15 rdzeni), 3 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzReader` (./zipreader) | 6h15m0s | 1550006440 | ok |
 | 2026-11-30 22:02 | `b031405` | Mac mini M5 Pro (darwin/arm64, 15 rdzeni), 3 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzInflate` (./internal/inflate) | 6h15m0s | 1397909954 | ok |
 | 2026-11-30 22:02 | `b031405` | Mac mini M5 Pro (darwin/arm64, 15 rdzeni), 3 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzDeflate` (./internal/deflate) | 6h15m0s | 62476509 | ok |
+| 2026-12-04 15:43 | `4d5853a` | pgx1 (linux/arm64, GB10), 4 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzDeflate` (./internal/deflate) | 52s | 22589 | próbny przebieg stacji, nie liczy się do K5: wstrzymany (pauza modelu) |
+| 2026-12-04 15:43 | `4d5853a` | pgx1 (linux/arm64, GB10), 4 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzRoundTrip` (./zipwriter) | 52s | 455249 | próbny przebieg stacji, nie liczy się do K5: wstrzymany (pauza modelu) |
+| 2026-12-04 15:43 | `4d5853a` | pgx1 (linux/arm64, GB10), 4 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzInflate` (./internal/inflate) | 52s | 528953 | próbny przebieg stacji, nie liczy się do K5: wstrzymany (pauza modelu) |
+| 2026-12-04 15:43 | `4d5853a` | pgx1 (linux/arm64, GB10), 4 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzReader` (./zipreader) | 52s | 1613199 | próbny przebieg stacji, nie liczy się do K5: wstrzymany (pauza modelu) |
+| 2026-12-04 15:44 | `4d5853a` | pgx1 (linux/arm64, GB10), 4 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzRoundTrip` (./zipwriter) | 23s | 293525 | próbny przebieg stacji, nie liczy się do K5; awaria fuzzera, nie biblioteki (decyzja właściciela z 2026-12-05): proces roboczy zginął w minimalizacji („fuzzing process hung or terminated unexpectedly while minimizing: EOF”), bez stosu, bo Go wyrzuca stderr procesów roboczych; zapisane wejście `cc6de2583351f60a` (ostatni kandydat minimalizacji) przechodzi na pgx1 i lokalnie, także 200 razy z `-race`; brak braku pamięci w dzienniku jądra; przebieg diagnostyczny niżej bez błędu; prawdopodobnie golang/go#52569 |
+| 2026-12-04 15:44 | `4d5853a` | pgx1 (linux/arm64, GB10), 4 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzInflate` (./internal/inflate) | 14m8s | 35707732 | próbny przebieg stacji, nie liczy się do K5: ok |
+| 2026-12-04 15:44 | `4d5853a` | pgx1 (linux/arm64, GB10), 4 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzDeflate` (./internal/deflate) | 14m9s | 891995 | próbny przebieg stacji, nie liczy się do K5: ok |
+| 2026-12-04 15:44 | `4d5853a` | pgx1 (linux/arm64, GB10), 4 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzReader` (./zipreader) | 14m9s | 9200545 | próbny przebieg stacji, nie liczy się do K5: ok |
+| 2026-12-04 17:00 | `4d5853a` | pgx1 (linux/arm64, GB10), 8 procesów | `FuzzRoundTrip` (./zipwriter) | 11m5s | 15255781 | przebieg diagnostyczny po awarii wyżej, nie liczy się do K5 (binarka w opakowaniu zapisującym stderr procesów roboczych): bez błędu, 576 nowych wejść, 335 procesów roboczych z pustym stderr, najwyżej 132 MB na proces; wstrzymany pauzą modelu |

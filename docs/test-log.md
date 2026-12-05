@@ -12,8 +12,9 @@ How fuzzing time is counted:
   the M5 Pro, 6 on the M6). "18.75 core-h (6 h 15 min × 3)" is one fuzzer that ran 6 h 15 min with 3 processes.
 - **Wall-clock**: the same campaign counted by the clock only. On the Synology server time is counted by the
   clock only, without multiplying by processes, because its four slow cores are shared.
-- The release criterion K5 (ADR 0001) is counted by `tools/evidence` as the sum of the wall-clock times of the
-  fuzzers on the candidate's library code; a run that fails on that code resets it.
+- The release criterion K5 (ADR 0001, ADR 0009) requires 24 core-hours **for each fuzzer** on the candidate's
+  library code, counted by `tools/evidence`; a run that fails on that code resets it. Up to 2026-12-03, K5
+  counted the sum of the wall-clock times of all fuzzers (24 h in total); v0.2.0 was released under that rule.
 - Only binaries built with coverage instrumentation count. Campaigns on the Synology server up to 2026-11-30 ran
   without it (a fault of the old packing command) and are listed as "blind".
 
@@ -33,7 +34,7 @@ only; "new inputs" is the number of inputs the fuzzer kept because they reached 
 | `FuzzInflate` | 6 h 15 min | 3 | 18.75 (6 h 15 min × 3) | 1,397,909,954 | 393 | none |
 | `FuzzRoundTrip` | 6 h 15 min | 3 | 18.75 (6 h 15 min × 3) | 681,823,568 | 1,009 | none |
 | `FuzzDeflate` | 6 h 15 min | 3 | 18.75 (6 h 15 min × 3) | 62,476,509 | 539 | none |
-| **total** | 25 h (K5: met) | | 75 | 3,692,216,471 | 2,854 | none |
+| **total** | 25 h (K5 as counted at release: met) | | 75 | 3,692,216,471 | 2,854 | none |
 
 Blind campaign on `b031405` (not counted), Synology StormSyn (DS224+, Celeron J4125, 4 cores, linux/amd64),
 fuzzers one after another, 3 processes each, 2026-11-30 06:18 – 2026-12-01 07:18: 6 h 15 min of wall-clock per

@@ -12,6 +12,7 @@ import (
 	"go/token"
 	"io"
 	"io/fs"
+	"math"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -677,7 +678,13 @@ type FuzzRun struct {
 	Counted bool `json:"counted"`
 	// Failure: przebieg zakończony błędem na kodzie kandydata; K5 nie jest wtedy spełnione.
 	Failure bool `json:"failure,omitempty"`
-	seconds time.Duration
+	// Processes: liczba procesów fuzzera z kolumny hosta („procesy: 3” albo „3 procesy”); 0, gdy jej nie podano.
+	Processes int `json:"processes,omitempty"`
+	// CoreHours: godziny rdzenia przebiegu (ADR 0009): czas zegarowy razy liczba procesów na stacji, sam czas
+	// zegarowy na Synology i tam, gdzie liczby procesów nie podano.
+	CoreHours float64 `json:"core_hours"`
+	seconds   time.Duration
+	core      time.Duration
 }
 
 var (
@@ -685,7 +692,22 @@ var (
 	fuzzDateRe  = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}`)
 	fuzzerCell  = regexp.MustCompile("^`?(Fuzz\\w+)`?(?:\\s*\\(([^)]*)\\))?$")
 	fuzzFailure = regexp.MustCompile(`^(\*\*błąd\*\*|FAIL)`)
+	processesRe = regexp.MustCompile(`procesy: (\d+)|(\d+) proces`)
+	fuzzFuncRe  = regexp.MustCompile(`(?m)^func (Fuzz\w+)\(f \*testing\.F\)`)
 )
+
+// coreTime liczy godziny rdzenia przebiegu (ADR 0009). Na stacjach każdy proces ma rdzeń dla siebie, więc czas
+// zegarowy mnożymy przez liczbę procesów; na Synology (cztery wolne, wspólne rdzenie) liczymy tylko zegarowo.
+// Przebieg bez podanej liczby procesów liczy się zegarowo: niedoszacowanie, nigdy zawyżenie.
+func coreTime(host string, wall time.Duration) (processes int, core time.Duration) {
+	if m := processesRe.FindStringSubmatch(host); m != nil {
+		processes, _ = strconv.Atoi(m[1] + m[2])
+	}
+	if processes < 1 || strings.Contains(host, "Synology") {
+		return processes, wall
+	}
+	return processes, wall * time.Duration(processes)
+}
 
 // parseFuzzJournal czyta tabelę przebiegów z docs/fuzzing.md: wiersze z datą, commitem i nazwą fuzzera. Kolumny:
 // data, commit, host i sprzęt, fuzzer (z pakietem w nawiasie), czas zegarowy, wykonania, wynik. Wiersz zastępczy
@@ -711,15 +733,18 @@ func parseFuzzJournal(text string) []FuzzRun {
 		if d, err := time.ParseDuration(r.Duration); err == nil {
 			r.seconds = d
 		}
+		r.Processes, r.core = coreTime(r.Host, r.seconds)
+		r.CoreHours = math.Round(r.core.Hours()*100) / 100
 		out = append(out, r)
 	}
 	return out
 }
 
-// countFuzzHours oznacza wiersze liczone do K5 i zwraca ich łączny czas oraz liczbę przebiegów zakończonych
-// błędem na kodzie kandydata. same mówi, czy commit ma ten sam kod biblioteki co kandydat. Przebieg zakończony
-// błędem zeruje licznik dla kodu, którego dotyczy.
-func countFuzzHours(runs []FuzzRun, same func(commit string) bool) (total time.Duration, failures int) {
+// countFuzzHours oznacza wiersze liczone do K5 i zwraca godziny rdzenia każdego fuzzera oraz liczbę przebiegów
+// zakończonych błędem na kodzie kandydata. same mówi, czy commit ma ten sam kod biblioteki co kandydat. Przebieg
+// zakończony błędem zeruje licznik dla kodu, którego dotyczy.
+func countFuzzHours(runs []FuzzRun, same func(commit string) bool) (perFuzzer map[string]time.Duration, failures int) {
+	perFuzzer = map[string]time.Duration{}
 	for i := range runs {
 		r := &runs[i]
 		if r.Dirty || r.Commit == "" || !same(r.Commit) {
@@ -731,16 +756,51 @@ func countFuzzHours(runs []FuzzRun, same func(commit string) bool) (total time.D
 			failures++
 		case strings.HasPrefix(r.Result, "ok") && r.seconds > 0:
 			r.Counted = true
-			total += r.seconds
+			perFuzzer[r.Fuzzer] += r.core
 		}
 	}
 	if failures > 0 {
 		for i := range runs {
 			runs[i].Counted = false
 		}
-		total = 0
+		perFuzzer = map[string]time.Duration{}
 	}
-	return total, failures
+	return perFuzzer, failures
+}
+
+// discoverFuzzers znajduje fuzzery modułu głównego tak jak tools/fuzz: każdą funkcję `func FuzzX(f *testing.F)`
+// w plikach *_test.go poza tools/, testdata/, out/ i katalogami ukrytymi. K5 wymaga 24 h rdzenia od każdego z nich.
+func discoverFuzzers(root string) []string {
+	seen := map[string]bool{}
+	filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if d.IsDir() {
+			n := d.Name()
+			if p != root && (n == "tools" || n == "testdata" || n == "out" || strings.HasPrefix(n, ".")) {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !strings.HasSuffix(p, "_test.go") {
+			return nil
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return nil
+		}
+		for _, m := range fuzzFuncRe.FindAllStringSubmatch(string(b), -1) {
+			seen[m[1]] = true
+		}
+		return nil
+	})
+	out := make([]string, 0, len(seen))
+	for n := range seen {
+		out = append(out, n)
+	}
+	sort.Strings(out)
+	return out
 }
 
 // DocMeasurement to ostatni datowany wiersz tabeli „Pomiary” w docs/testing.md: pomiary spoza `go test` (K3, K7,

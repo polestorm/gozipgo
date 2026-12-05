@@ -141,7 +141,7 @@ func TestStationWorkerLimit(t *testing.T) {
 // Skrypt stacji buduje binarki z instrumentacją pokrycia, uruchamia wszystkie fuzzery naraz i nie uznaje
 // przebiegu bez instrumentacji.
 func TestStationScript(t *testing.T) {
-	s := stationScript("abc1234", []fuzzer{{"./zipreader", "FuzzReader"}, {"./internal/inflate", "FuzzInflate"}}, 375, 3)
+	s := stationScript("abc1234", []fuzzer{{"./zipreader", "FuzzReader"}, {"./internal/inflate", "FuzzInflate"}}, 480, 3)
 	for _, want := range []string{
 		"#!/bin/sh\n",
 		"COMMIT=abc1234\n",
@@ -154,9 +154,10 @@ func TestStationScript(t *testing.T) {
 		`-test.fuzzcachedir "$CACHE/$3"`,
 		"corpus at start",
 		"corpus at end",
-		"PER=${1:-375}\n",
+		"PER=${1:-480}\n",
 		"PAR=${2:-3}\n",
 		`"$RESULT" "$PAR" >> "$WORK/journal.tsv"`,
+		"core-h per fuzzer",
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("run.sh lacks %q", want)

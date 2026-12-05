@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"regexp"
+	"slices"
+	"sort"
 	"strings"
 	"time"
 )
@@ -10,28 +12,28 @@ import (
 // Evidence to cała zawartość pakietu poza surowymi wynikami przebiegów. Dla tego samego commitu i tych samych
 // danych testowych różni się tylko polem Generated (EVD-004).
 type Evidence struct {
-	Generated           string          `json:"generated"`
-	Commit              string          `json:"commit"`
-	Dirty               bool            `json:"dirty"`
-	GoVersion           string          `json:"go_version"`
-	Platform            string          `json:"platform"`
-	Criteria            []Criterion     `json:"criteria"`
-	Runs                []*TestRun      `json:"runs"`
-	RequirementProblems []string        `json:"requirement_problems,omitempty"`
-	Traces              []Trace         `json:"traces"`
-	UnknownRefs         []Ref           `json:"unknown_refs,omitempty"`
-	Inventory           []InventoryRow  `json:"inventory"`
-	InventoryProblems   []string        `json:"inventory_problems,omitempty"`
-	Ratchets            []Ratchet       `json:"ratchets,omitempty"`
-	Fuzz                []FuzzRun       `json:"fuzz"`
-	FuzzHours           float64         `json:"fuzz_hours_counted"`
-	Measurement         *DocMeasurement `json:"measurement,omitempty"`
-	Sources             []SourceSet     `json:"sources"`
-	SourcesSHA          string          `json:"sources_json_sha256"`
-	DataVerify          DataVerify      `json:"data_verify"`
-	ADRs                []ADR           `json:"adrs"`
-	Differences         []DiffSection   `json:"differences"`
-	Files               []string        `json:"files"`
+	Generated           string             `json:"generated"`
+	Commit              string             `json:"commit"`
+	Dirty               bool               `json:"dirty"`
+	GoVersion           string             `json:"go_version"`
+	Platform            string             `json:"platform"`
+	Criteria            []Criterion        `json:"criteria"`
+	Runs                []*TestRun         `json:"runs"`
+	RequirementProblems []string           `json:"requirement_problems,omitempty"`
+	Traces              []Trace            `json:"traces"`
+	UnknownRefs         []Ref              `json:"unknown_refs,omitempty"`
+	Inventory           []InventoryRow     `json:"inventory"`
+	InventoryProblems   []string           `json:"inventory_problems,omitempty"`
+	Ratchets            []Ratchet          `json:"ratchets,omitempty"`
+	Fuzz                []FuzzRun          `json:"fuzz"`
+	FuzzCoreHours       map[string]float64 `json:"fuzz_core_hours_counted"`
+	Measurement         *DocMeasurement    `json:"measurement,omitempty"`
+	Sources             []SourceSet        `json:"sources"`
+	SourcesSHA          string             `json:"sources_json_sha256"`
+	DataVerify          DataVerify         `json:"data_verify"`
+	ADRs                []ADR              `json:"adrs"`
+	Differences         []DiffSection      `json:"differences"`
+	Files               []string           `json:"files"`
 }
 
 // Criterion to jeden wiersz tabeli K1–K9.
@@ -53,11 +55,13 @@ type Inputs struct {
 	RequirementProblems []string
 	Inventory           []InventoryRow
 	InventoryProblems   []string
-	FuzzHours           time.Duration
-	FuzzFailures        int
-	Measurement         *DocMeasurement
-	Differences         []DiffSection
-	DataVerify          DataVerify
+	// Fuzzers: fuzzery modułu głównego; FuzzCore: godziny rdzenia każdego z nich liczone do K5 (ADR 0009).
+	Fuzzers      []string
+	FuzzCore     map[string]time.Duration
+	FuzzFailures int
+	Measurement  *DocMeasurement
+	Differences  []DiffSection
+	DataVerify   DataVerify
 }
 
 // interopExceptionsSection to znacznik w tytule sekcji docs/differences.md, która wymienia wyjątki korpusu zgodności.
@@ -265,17 +269,33 @@ func buildCriteria(in Inputs) []Criterion {
 	out = append(out, k4)
 
 	// K5
-	k5 := Criterion{ID: "K5", Name: "odporność", Target: "fuzzing ≥ 24 h łącznie na kandydacie bez paniki i bez naruszenia niezmienników",
-		Source: "docs/fuzzing.md, tabela „Przebiegi” (przebiegi z wynikiem ok na bieżącym commicie albo na commitach bez zmian kodu biblioteki, bez dopisku „(zmiany)”)"}
+	k5 := Criterion{ID: "K5", Name: "odporność", Target: "fuzzing ≥ 24 h rdzenia na każdy fuzzer na kandydacie bez paniki i bez naruszenia niezmienników (ADR 0009)",
+		Source: "docs/fuzzing.md, tabela „Przebiegi” (przebiegi z wynikiem ok na bieżącym commicie albo na commitach bez zmian kodu biblioteki, bez dopisku „(zmiany)”; godziny rdzenia z liczby procesów w kolumnie hosta)"}
+	names := append([]string(nil), in.Fuzzers...)
+	for n := range in.FuzzCore {
+		if !slices.Contains(names, n) {
+			names = append(names, n)
+		}
+	}
+	sort.Strings(names)
+	var parts5 []string
+	short := len(names) == 0
+	for _, n := range names {
+		d := in.FuzzCore[n]
+		parts5 = append(parts5, n+" "+fmtHours(d))
+		if d < 24*time.Hour {
+			short = true
+		}
+	}
 	switch {
 	case in.FuzzFailures > 0:
 		k5.Value, k5.Status = fmt.Sprintf("przebiegi zakończone błędem na kodzie kandydata: %d", in.FuzzFailures), "not_met"
-	case in.FuzzHours == 0:
-		k5.Value, k5.Status = notMeasured+" (0 z 24 h)", "pending"
-	case in.FuzzHours.Hours() >= 24:
-		k5.Value, k5.Status = fmt.Sprintf("fuzzing %s z 24 h", fmtHours(in.FuzzHours)), "met"
+	case len(in.FuzzCore) == 0:
+		k5.Value, k5.Status = notMeasured+" (0 z 24 h rdzenia na fuzzer)", "pending"
+	case !short:
+		k5.Value, k5.Status = "godziny rdzenia z 24 h na fuzzer: "+strings.Join(parts5, ", "), "met"
 	default:
-		k5.Value, k5.Status = fmt.Sprintf("fuzzing %s z 24 h", fmtHours(in.FuzzHours)), "pending"
+		k5.Value, k5.Status = "godziny rdzenia z 24 h na fuzzer: "+strings.Join(parts5, ", "), "pending"
 	}
 	out = append(out, k5)
 
@@ -353,6 +373,15 @@ func fmtHours(d time.Duration) string {
 		return fmt.Sprintf("%d min", int(d.Minutes()))
 	}
 	return fmt.Sprintf("%.1f h", d.Hours())
+}
+
+func sortedKeys(m map[string]float64) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
 }
 
 func orNone(s string) string {
@@ -478,9 +507,16 @@ func renderReport(e *Evidence) string {
 		}
 	}
 
-	p("\n## Fuzzing (K5)\n\nLiczone do K5: %s (commit `%s` i commity bez zmian kodu biblioteki; reguły w docs/fuzzing.md).\n\n",
-		fmtHours(time.Duration(e.FuzzHours*float64(time.Hour))), e.Commit)
-	p("| Data | Commit | Host i sprzęt | Fuzzer | Czas zegarowy | Wykonania | Wynik | Liczony |\n|---|---|---|---|---|---|---|---|\n")
+	var counted5 []string
+	for _, n := range sortedKeys(e.FuzzCoreHours) {
+		counted5 = append(counted5, fmt.Sprintf("%s %s", n, fmtHours(time.Duration(e.FuzzCoreHours[n]*float64(time.Hour)))))
+	}
+	if len(counted5) == 0 {
+		counted5 = []string{"nic"}
+	}
+	p("\n## Fuzzing (K5)\n\nLiczone do K5, godziny rdzenia na fuzzer: %s (commit `%s` i commity bez zmian kodu biblioteki; reguły w docs/fuzzing.md i ADR 0009).\n\n",
+		strings.Join(counted5, ", "), e.Commit)
+	p("| Data | Commit | Host i sprzęt | Fuzzer | Czas zegarowy | Godziny rdzenia | Wykonania | Wynik | Liczony |\n|---|---|---|---|---|---|---|---|---|\n")
 	for _, f := range e.Fuzz {
 		counted := "nie"
 		if f.Counted {
@@ -494,10 +530,10 @@ func renderReport(e *Evidence) string {
 		if f.Package != "" {
 			name += " (" + f.Package + ")"
 		}
-		p("| %s | %s | %s | %s | %s | %s | %s | %s |\n", f.Date, commit, keepEscapes(f.Host), name, f.Duration, f.Execs, keepEscapes(f.Result), counted)
+		p("| %s | %s | %s | %s | %s | %.2f | %s | %s | %s |\n", f.Date, commit, keepEscapes(f.Host), name, f.Duration, f.CoreHours, f.Execs, keepEscapes(f.Result), counted)
 	}
 	if len(e.Fuzz) == 0 {
-		p("| — | — | — | — | — | — | dziennik nie ma jeszcze przebiegów | — |\n")
+		p("| — | — | — | — | — | — | — | dziennik nie ma jeszcze przebiegów | — |\n")
 	}
 
 	p("\n## Pomiary spoza `go test` (K3, K7, K8)\n\n")

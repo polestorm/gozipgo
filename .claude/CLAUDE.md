@@ -37,7 +37,7 @@ Zacznij od `README.md`, potem `docs/roadmap.md`, `docs/adr/0001-scope-and-accept
 | K2 | korpus zgodności: wszystkie archiwa z prawdziwych programów (Info-ZIP, 7-Zip, Windows, macOS, Python, Java, Go, Word, LibreOffice) czytane w 100%: lista wpisów i SHA-256 treści zgodne z manifestem | `TestInteropCorpus` | R |
 | K3 | zgodność z czarnymi skrzynkami: na korpusie zgodności ta sama lista i treść co `archive/zip`, Info-ZIP, 7-Zip i `zipfile` Pythona (100%); każde wrogie archiwum odrzucone z oczekiwanym kodem; każda różnica w `docs/differences.md` | `tools/compare` (osobny moduł) | R |
 | K4 | każde wymaganie z `requirements/` ma test; publiczne API zgodne z zapisanym wzorcem | `TestRequirementsCovered`, `TestAPISnapshot` | R |
-| K5 | fuzzing ≥ 24 h łącznie bez paniki i bez naruszenia niezmienników (to, co przyjęte, jest spójne; to, co przyjęte ściśle, `archive/zip` czyta tak samo) | `FuzzReader`, `FuzzInflate`, `FuzzRoundTrip`, `FuzzDeflate` | I |
+| K5 | fuzzing ≥ 24 h rdzenia na każdy fuzzer (ADR 0009) bez paniki i bez naruszenia niezmienników (to, co przyjęte, jest spójne; to, co przyjęte ściśle, `archive/zip` czyta tak samo) | `FuzzReader`, `FuzzInflate`, `FuzzRoundTrip`, `FuzzDeflate` | I |
 | K6 | bezpieczeństwo: wrogie archiwa (bomby, nakładające się wpisy, kłamiące rozmiary, `../`, powtórzone nazwy, wiele końców katalogu) odrzucone w < 1 s i < 64 MB; biblioteka nie importuje `os` ani `net`; czas liniowy | `TestHostileArchives`, `TestNoIOImports`, `TestPathological` | I |
 | K7 | wydajność: rozpakowanie nie wolniejsze niż 1,5× `archive/zip` na tych samych danych; pamięć stała względem rozmiaru treści i zmierzona na wpis; archiwum ZIP64 > 4 GB czytane w < 64 MB | `tools/bench`, `TestLargeArchive` | E |
 | K8 | powtarzalność i konsument: te same wyniki w 10 przebiegach i na każdym systemie z CI; zapis daje te same bajty niezależnie od wersji Go; `godocxgo` czyta swój korpus bez zmian w `gozipgo` | `TestDeterministic`, `TestGolden` (pisarz i kompresor, job `bytes` w CI), u konsumenta | D |
@@ -95,8 +95,8 @@ Zasady:
 - **porównania z innymi** (`archive/zip`, Info-ZIP, 7-Zip, Python i każdy inny kandydat): metoda
   w `docs/methodology.md`, surowy wynik w `docs/results/`;
 - **fuzzing**: opis kampanii i wyniki w `docs/fuzzing.md`, dziennik testów wydań w `docs/test-log.md` (po
-  angielsku, wpisy dopisujemy). K5 liczy dziś sumę czasów zegarowych; przejście na godziny rdzenia czeka na
-  właściciela (pytanie 13). Odstępstwo od reguły globalnej (decyzja właściciela
+  angielsku, wpisy dopisujemy). K5 liczy godziny rdzenia osobno dla każdego fuzzera (ADR 0009, decyzja właściciela
+  z 2026-12-04): kampania na M5 Pro to 8 h przy 3 procesach. Odstępstwo od reguły globalnej (decyzja właściciela
   z 2026-12-01): korpus fuzzerów na stacji (`~/fuzz/cache/gozipgo/<Fuzzer>`) nie jest czyszczony po kampanii, tylko
   jest punktem startu następnej; rozmiar na starcie i na końcu każdej kampanii zapisujemy w `docs/fuzzing.md`;
 - **żadnych danych prywatnych w repozytorium**: korpus to archiwa z treścią wymyśloną i publiczne zestawy testowe;
