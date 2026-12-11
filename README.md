@@ -195,8 +195,8 @@ The API may still change before 1.0. Requires Go 1.26 or newer.
 - First consumer: a DOCX reader of the same family reads its corpus of 3,126 Word documents through gozipgo with
   no change to gozipgo: 3,094 in strict mode, 3,098 with the two options for habits of real writers; the
   remaining 28 are encrypted or damaged files.
-- Fuzzing of version 0.2.0: 75 core-hours (four fuzzers, each 6 h 15 min on 3 cores of one machine at once;
-  25 hours of wall-clock in total, longest run 6 h 15 min), 3.69 billion coverage-guided executions, no finding.
+- Fuzzing of version 0.2.0: 192 core-hours (four fuzzers, 48 core-hours each, on 3 cores per fuzzer of one
+  machine; longest run 8 h of wall-clock), 9.41 billion coverage-guided executions, no finding.
   Every campaign and corpus run per release is in [docs/test-log.md](docs/test-log.md).
 
 ## The test corpus

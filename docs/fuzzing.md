@@ -75,6 +75,8 @@ tabela niżej podaje host. To odstępstwo od reguły globalnej, która każe czy
 | Kampania | Host | Korpus na starcie (wejścia) | Korpus na końcu (wejścia) |
 |---|---|---|---|
 | `b031405`, 2026-11-30 | Mac mini M5 Pro | same ziarna z repozytorium | `FuzzDeflate` 539, `FuzzInflate` 393, `FuzzReader` 913, `FuzzRoundTrip` 1009 (120 MB) |
+| `350de44`, 2026-12-05 | Mac mini M5 Pro | `FuzzDeflate` 539, `FuzzInflate` 393, `FuzzReader` 913, `FuzzRoundTrip` 1009 | `FuzzDeflate` 543, `FuzzInflate` 399, `FuzzReader` 927, `FuzzRoundTrip` 1039 |
+| `350de44`, 2026-12-11 | Mac mini M5 Pro | same ziarna z repozytorium (zadanie z `fuzzboard/mkjob.sh` ma własny katalog korpusu; nie zaczęło od korpusu stacji) | kampania: `FuzzDeflate` 552, `FuzzInflate` 400, `FuzzReader` 917, `FuzzRoundTrip` 1053 nowych wejść; po dołączeniu ich do korpusu stacji: `FuzzDeflate` 1091, `FuzzInflate` 772, `FuzzReader` 1820, `FuzzRoundTrip` 2092 (242 MB) |
 
 ## Narzędzie
 
@@ -182,3 +184,11 @@ wycofano z kolejki przed startem z tego samego powodu.
 | 2026-12-04 15:44 | `4d5853a` | pgx1 (linux/arm64, GB10), 4 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzDeflate` (./internal/deflate) | 14m9s | 891995 | próbny przebieg stacji, nie liczy się do K5: ok |
 | 2026-12-04 15:44 | `4d5853a` | pgx1 (linux/arm64, GB10), 4 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzReader` (./zipreader) | 14m9s | 9200545 | próbny przebieg stacji, nie liczy się do K5: ok |
 | 2026-12-04 17:00 | `4d5853a` | pgx1 (linux/arm64, GB10), 8 procesów | `FuzzRoundTrip` (./zipwriter) | 11m5s | 15255781 | przebieg diagnostyczny po awarii wyżej, nie liczy się do K5 (binarka w opakowaniu zapisującym stderr procesów roboczych): bez błędu, 576 nowych wejść, 335 procesów roboczych z pustym stderr, najwyżej 132 MB na proces; wstrzymany pauzą modelu |
+| 2026-12-05 21:52 | `350de44` | Mac mini M5 Pro (darwin/arm64, 15 rdzeni), 3 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzInflate` (./internal/inflate) | 1h45m1s | 385638496 | ok |
+| 2026-12-05 21:52 | `350de44` | Mac mini M5 Pro (darwin/arm64, 15 rdzeni), 3 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzReader` (./zipreader) | 1h45m1s | 471979260 | ok |
+| 2026-12-05 21:52 | `350de44` | Mac mini M5 Pro (darwin/arm64, 15 rdzeni), 3 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzRoundTrip` (./zipwriter) | 1h45m1s | 164559106 | ok |
+| 2026-12-05 21:52 | `350de44` | Mac mini M5 Pro (darwin/arm64, 15 rdzeni), 3 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzDeflate` (./internal/deflate) | 1h45m1s | 16609736 | ok |
+| 2026-12-11 09:35 | `350de44` | Mac mini M5 Pro (darwin/arm64, 15 rdzeni), 3 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzDeflate` (./internal/deflate) | 8h0m0s | 82720453 | ok |
+| 2026-12-11 09:35 | `350de44` | Mac mini M5 Pro (darwin/arm64, 15 rdzeni), 3 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzInflate` (./internal/inflate) | 8h0m0s | 1818172815 | ok |
+| 2026-12-11 09:35 | `350de44` | Mac mini M5 Pro (darwin/arm64, 15 rdzeni), 3 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzReader` (./zipreader) | 8h0m0s | 2096848764 | ok |
+| 2026-12-11 09:35 | `350de44` | Mac mini M5 Pro (darwin/arm64, 15 rdzeni), 3 procesy na fuzzer, cztery fuzzery jednocześnie | `FuzzRoundTrip` (./zipwriter) | 8h0m1s | 683600768 | ok |

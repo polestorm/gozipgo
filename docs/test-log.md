@@ -44,6 +44,35 @@ Blind campaigns on earlier candidates, superseded by `b031405` (not counted, no 
 (2026-11-27, `FuzzDeflate` only, stopped by the owner) and `3bb5a06` (2026-11-28, three fuzzers; `FuzzReader` did
 not start because the package lacked a file it reads).
 
+Campaigns after the release, on `350de44` (library code identical to `b031405` and to v0.2.0), Mac mini M5 Pro
+(Apple M5 Pro, 15 cores, darwin/arm64, go1.26.6), all four fuzzers at once, coverage-guided, no finding.
+
+Top-up to 24 core-hours per fuzzer under the rule of ADR 0009, 2026-12-05 21:52 – 23:37. The corpus started from
+the one the `b031405` campaign left on the station.
+
+| Fuzzer | Wall-clock | Processes | Core-hours | Executions | New inputs | Findings |
+|---|---|---|---|---|---|---|
+| `FuzzReader` | 1 h 45 min | 3 | 5.25 (1 h 45 min × 3) | 471,979,260 | 14 | none |
+| `FuzzInflate` | 1 h 45 min | 3 | 5.25 (1 h 45 min × 3) | 385,638,496 | 6 | none |
+| `FuzzRoundTrip` | 1 h 45 min | 3 | 5.25 (1 h 45 min × 3) | 164,559,106 | 30 | none |
+| `FuzzDeflate` | 1 h 45 min | 3 | 5.25 (1 h 45 min × 3) | 16,609,736 | 4 | none |
+| **total** | 7 h | | 21 | 1,038,786,598 | 54 | none |
+
+A full campaign of 24 core-hours per fuzzer, 2026-12-11 09:35 – 17:35, job built with `fuzzboard/mkjob.sh`. This
+job started from the seeds in the repository only, not from the corpus on the station; its inputs were added to
+that corpus afterwards ([docs/fuzzing.md](fuzzing.md)).
+
+| Fuzzer | Wall-clock | Processes | Core-hours | Executions | New inputs | Findings |
+|---|---|---|---|---|---|---|
+| `FuzzReader` | 8 h | 3 | 24 (8 h × 3) | 2,096,848,764 | 917 | none |
+| `FuzzInflate` | 8 h | 3 | 24 (8 h × 3) | 1,818,172,815 | 400 | none |
+| `FuzzRoundTrip` | 8 h | 3 | 24 (8 h × 3) | 683,600,768 | 1,053 | none |
+| `FuzzDeflate` | 8 h | 3 | 24 (8 h × 3) | 82,720,453 | 552 | none |
+| **total** | 32 h | | 96 | 4,681,342,800 | 2,922 | none |
+
+Coverage-guided fuzzing of the v0.2.0 library code so far: 48 core-hours per fuzzer, 192 in all, 9,412,345,869
+executions, longest run 8 h of wall-clock.
+
 ### Test corpora
 
 | Date | Commit | Corpus | Result | Raw result |
